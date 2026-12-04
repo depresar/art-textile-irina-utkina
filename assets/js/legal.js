@@ -13,7 +13,7 @@ window.LEGAL = (function () {
     address: '[почтовый адрес для обращений]',
     email: '[e-mail]',
     phone: '[телефон]',
-    site: 'depresar.github.io/art-textile-irina-utkina',
+    site: 'irinautkina.ru',
     date: '[дата публикации]'
   };
   var s = SELLER;

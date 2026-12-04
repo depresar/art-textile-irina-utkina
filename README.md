@@ -15,7 +15,7 @@
 
 ## Публикация
 GitHub → Settings → Pages → Source: **Deploy from a branch**, Branch: `main`, папка `/ (root)` → Save.
-Сайт будет доступен по адресу `https://depresar.github.io/art-textile-irina-utkina/`.
+Сайт доступен по адресу `https://irinautkina.ru` (домен задан в файле `CNAME`; DNS: 4 записи A на 185.199.108–111.153 и CNAME www → depresar.github.io).
 
 ## Что пока демо
 - Форма заказа в корзине никуда не отправляет заявки (нужно подключить Telegram-бота, почту или оплату).
