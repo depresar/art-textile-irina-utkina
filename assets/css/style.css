@@ -699,3 +699,6 @@ body.menu-open .header::before { opacity: 0; }
 .lightbox__nav--next { right: max(16px, env(safe-area-inset-right, 0px)); }
 .lightbox__count { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); left: 50%; transform: translateX(-50%); color: rgba(251, 251, 250, .75); }
 @media (max-width: 600px) { .lightbox__nav { width: 44px; height: 44px; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); transform: none; } .lightbox__count { bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); } }
+
+/* Скрытое поле-ловушка для спам-ботов */
+.hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }

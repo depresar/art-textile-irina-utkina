@@ -17,7 +17,11 @@ window.SITE = {
     headerMode: 'fade',
 
     /* Временный переключатель вариантов шапки внизу сайта — для выбора. После выбора поставить false. */
-    headerDemo: false
+    headerDemo: false,
+
+    /* Адрес облачной функции, которая пересылает заказы и отзывы в Telegram
+       (см. server/telegram-orders/README.md). Пусто — формы работают в демо-режиме. */
+    ordersEndpoint: ''
   },
 
   brand: {

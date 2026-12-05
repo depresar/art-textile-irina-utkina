@@ -137,9 +137,10 @@
         '<div class="field"><label for="f-msg">' + t('f_msg') + '</label><textarea id="f-msg" name="msg" rows="3"></textarea></div>' +
         consentField('f-consent') +
         '<p class="form-error" id="f-error" hidden></p>' +
+        '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<button class="btn" type="submit">' + t('send_order') + '</button>' +
         '<p class="note">' + t('order_note') + '</p>' +
-        '<p class="note">' + t('demo_note') + '</p>' +
+        (S.settings.ordersEndpoint ? '' : '<p class="note">' + t('demo_note') + '</p>') +
         '</form>'
         : '<div class="empty" style="padding-top:24px"><p>' + t('cart_empty') + '</p><a class="link" href="#catalog" data-close-cart>' + t('go_catalog') + '</a></div>');
   }
@@ -311,8 +312,9 @@
       '<div class="field"><label for="r-text">' + t('rf_text') + '</label><textarea id="r-text" name="text" rows="6"></textarea></div>' +
       consentField('r-consent') +
       '<p class="form-error" id="r-error" hidden></p>' +
+      '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<button class="btn" type="submit">' + t('rf_send') + '</button>' +
-      '<p class="note">' + t('rf_demo') + '</p></form></section></div><div style="height:var(--section)"></div>';
+      (S.settings.ordersEndpoint ? '' : '<p class="note">' + t('rf_demo') + '</p>') + '</form></section></div><div style="height:var(--section)"></div>';
   }
 
   function processBlock() {
@@ -722,6 +724,21 @@
     d._anim.oncancel = function () { d.style.overflow = ''; };
   });
 
+  /* Отправка формы в облачную функцию → Telegram. Без адреса функции — демо-режим. */
+  function sendForm(form, payload, errEl, onDone) {
+    var url = S.settings.ordersEndpoint;
+    if (!url) { onDone(true); return; }
+    var btn = form.querySelector('button[type="submit"]'), label = btn.textContent;
+    btn.disabled = true; btn.textContent = t('sending'); errEl.hidden = true;
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || r.status); }); })
+      .then(function () { onDone(false); })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = label;
+        errEl.textContent = t('send_fail'); errEl.hidden = false;
+      });
+  }
+
   function consentOk(f, errEl) {
     var box = f.querySelector('[name="consent"]');
     if (box.checked) return true;
@@ -744,8 +761,18 @@
       ['f-name', 'f-contact'].forEach(function (id) { var el = f.querySelector('#' + id); var bad = !el.value.trim(); el.style.borderColor = bad ? 'var(--madder)' : ''; if (bad) ok = false; });
       if (!ok) { err.textContent = t('order_need'); err.hidden = false; return; }
       if (!consentOk(f, err)) return;
-      cart = []; saveCart(); closeCart(); route(true);
-      toast(t('order_ok'));
+      var items = cart.map(itemInfo).filter(Boolean);
+      var payload = {
+        type: 'order', lang: lang, consent: true, website: f.website.value,
+        name: f.querySelector('#f-name').value, contact: f.querySelector('#f-contact').value,
+        city: f.querySelector('#f-city').value, msg: f.querySelector('#f-msg').value,
+        items: items.map(function (i) { return { title: i.title, sub: i.sub, price: i.price }; }),
+        total: items.reduce(function (sum, i) { return sum + i.price; }, 0)
+      };
+      sendForm(f, payload, err, function (demo) {
+        cart = []; saveCart(); closeCart(); route(true);
+        toast(demo ? t('order_ok') : t('order_sent'));
+      });
     } else if (f.id === 'review-form') {
       e.preventDefault();
       var rerr = f.querySelector('#r-error'), rn = f.querySelector('#r-name'), rt = f.querySelector('#r-text');
@@ -755,13 +782,15 @@
       if (!rn.value.trim() || rt.value.trim().length < 10) { rerr.textContent = t('rf_need'); rerr.hidden = false; return; }
       if (!consentOk(f, rerr)) return;
       var about = f.querySelector('#r-about').value;
+      sendForm(f, { type: 'review', lang: lang, consent: true, website: f.website.value, name: rn.value, about: about, text: rt.value }, rerr, function (demo) {
       var mine = myReviews();
       mine.unshift({ type: about, name: rn.value.trim().slice(0, 60), topic: about === 'item' ? 'Изделия' : 'Обучение', topic_en: about === 'item' ? 'Pieces' : 'Learning', text: rt.value.trim().slice(0, 2000), pending: true });
       save('iu-my-reviews', JSON.stringify(mine));
       route(true);
       var wrap = document.getElementById('leave-review');
-      wrap.querySelector('form').outerHTML = '<div class="booked"><p class="booked__when">' + t('rf_ok_h') + '</p><p class="muted">' + t('rf_ok') + '</p><p class="note">' + t('rf_demo') + '</p></div>';
+      wrap.querySelector('form').outerHTML = '<div class="booked"><p class="booked__when">' + t('rf_ok_h') + '</p><p class="muted">' + t('rf_ok') + '</p>' + (demo ? '<p class="note">' + t('rf_demo') + '</p>' : '') + '</div>';
       toast(t('rf_ok_h'));
+      });
     } else if (f.id === 'booking-form') {
       e.preventDefault();
       var fd = new FormData(f), berr = f.querySelector('#b-error'), need = t('b_need_items'), miss = [];
