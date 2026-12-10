@@ -101,6 +101,17 @@
     window.LEGAL = window.buildLegal(c.seller || {});
   }
 
+  /* Внутри админки сайт берёт черновик у неё, а не с сервера */
+  var parentAdmin = null;
+  try { if (window.parent !== window && window.parent.__iuDraft && /[?&]edit=1/.test(location.search)) parentAdmin = window.parent; } catch (e) { parentAdmin = null; }
+  if (parentAdmin) {
+    window.IU_EDIT = true;
+    build(parentAdmin.__iuDraft());
+    window.startApp();
+    window.__iuRebuild = function (c) { build(c); window.__iuRender(); };
+    return;
+  }
+
   Promise.all(FILES.map(get)).then(function (res) {
     var c = {}; FILES.forEach(function (f, i) { c[f] = res[i]; });
     build(c);

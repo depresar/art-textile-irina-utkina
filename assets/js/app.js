@@ -6,6 +6,15 @@ window.startApp = function () {
   var IMG = function (name) { return String(name).indexOf('/') !== -1 ? name : 'assets/img/products/' + name + '.jpg'; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Режим редактора: сайт открыт внутри админки (/admin) — тексты помечаются для правки кликом */
+  var EDIT = window.IU_EDIT === true;
+  var EDIT_KEYS = {};
+  ['hero_label', 'hero_h1', 'hero_cta', 'manifesto_small', 'process_h', 'process_lead', 'dyes_h', 'dyes_note', 'about_p1', 'about_p2', 'about_p3',
+    'catalog_note', 'custom_note', 'empty_p', 'delivery_p', 'color_p', 'mk_page_p', 'offline_p', 'contacts_p', 'portfolio_p', 'footer_about',
+    'reviews_h', 'reviews_page_p'].forEach(function (k) { EDIT_KEYS[k] = 1; });
+  function ed(path, html, isHtml) {
+    return EDIT ? '<span data-c="' + path + '"' + (isHtml ? ' data-html="1"' : '') + '>' + html + '</span>' : html;
+  }
   var TG = S.brand.socials[0].url;
   var HEADER_MODES = ['static', 'hide', 'fade'];
   var headerMode = S.settings.headerMode || 'static';
@@ -20,7 +29,11 @@ window.startApp = function () {
   /* ---------- Язык ---------- */
   var lang = load('iu-lang', 'ru');
   if (lang !== 'ru' && lang !== 'en') lang = 'ru';
-  function t(k) { var v = I.ui[lang][k]; return v === undefined ? I.ui.ru[k] : v; }
+  function t(k) {
+    var v = I.ui[lang][k]; if (v === undefined) v = I.ui.ru[k];
+    if (EDIT && EDIT_KEYS[k] && typeof v === 'string') return ed('texts.' + lang + '.' + k, v, /<[a-z]/i.test(v));
+    return v;
+  }
   function loc(kind, obj) {
     if (lang !== 'en' || !obj) return obj;
     var o = I.en[kind] && I.en[kind][obj.id];
@@ -186,6 +199,7 @@ window.startApp = function () {
 
   /* ---------- Уведомление о cookie ---------- */
   function renderCookie() {
+    if (EDIT) return;
     var el = document.getElementById('cookie');
     if (load('iu-cookie', '') === 'ok') { el.hidden = true; return; }
     el.innerHTML = '<p>' + t('cookie_text') + '</p><button class="btn" data-cookie-ok>' + t('cookie_ok') + '</button>';
@@ -222,15 +236,16 @@ window.startApp = function () {
   function home() {
     var m = t('manifesto');
     return '<section class="hero" data-tone="dark">' +
-      '<img src="' + S.images.hero_1 + '" alt="' + t('hero_alt1') + '">' +
-      '<img src="' + S.images.hero_2 + '" alt="' + t('hero_alt2') + '">' +
+      '<img src="' + S.images.hero_1 + '" data-img="site.images.hero_1" alt="' + t('hero_alt1') + '">' +
+      '<img src="' + S.images.hero_2 + '" data-img="site.images.hero_2" alt="' + t('hero_alt2') + '">' +
       '<div class="hero__text"><span class="label">' + t('hero_label') + '</span>' +
       '<h1>' + t('hero_h1') + '</h1>' +
       '<a class="link" href="#catalog">' + t('hero_cta') + '</a></div></section>' +
 
       '<section class="section"><div class="wrap manifesto">' +
       '<span class="label muted">' + t('manifesto_label') + '</span>' +
-      '<p class="big fog" data-fog>' + fog([[m[0]], [m[1], true]]) + '</p>' +
+      (EDIT ? '<p class="big">' + ed('texts.' + lang + '.manifesto_1', m[0]) + ' <em>' + ed('texts.' + lang + '.manifesto_2', m[1]) + '</em></p>'
+        : '<p class="big fog" data-fog>' + fog([[m[0]], [m[1], true]]) + '</p>') +
       '<p class="small">' + t('manifesto_small') + '</p>' +
       '</div></section>' +
 
@@ -251,8 +266,9 @@ window.startApp = function () {
       '<section class="section section--sky"><div class="wrap">' +
       '<div class="section-head"><div><span class="label">' + t('dyes_label') + '</span><h2>' + t('dyes_h') + '</h2></div>' +
       '<p class="muted" style="max-width:420px">' + t('dyes_note') + '</p></div>' +
-      '<div class="dyes">' + dyes().map(function (d) {
-        return '<div class="dye"><span class="dye__swatch" style="background:' + d.color + '"></span><div><h3>' + d.name + '</h3><p>' + d.part + '</p><span class="label">' + d.gives + '</span></div></div>';
+      '<div class="dyes">' + dyes().map(function (d, i) {
+        var dp = 'dyes.items.' + i + '.', sx = lang === 'en' ? '_en' : '';
+        return '<div class="dye" data-i="' + i + '"><span class="dye__swatch" style="background:' + d.color + '"></span><div><h3>' + ed(dp + 'name' + sx, d.name) + '</h3><p>' + ed(dp + 'part' + sx, d.part) + '</p><span class="label">' + ed(dp + 'gives' + sx, d.gives) + '</span></div></div>';
       }).join('') + '</div></div></section>' +
 
       '<section class="section"><div class="wrap">' +
@@ -270,11 +286,11 @@ window.startApp = function () {
 
   /* ---------- Отзывы ---------- */
   function myReviews() { try { return JSON.parse(load('iu-my-reviews', '[]')) || []; } catch (e) { return []; } }
-  function allReviews() { return myReviews().concat(window.REVIEWS || []); }
-  function reviewCard(r, clamp) {
+  function allReviews() { return (EDIT ? [] : myReviews()).concat(window.REVIEWS || []); }
+  function reviewCard(r, clamp, idx) {
     var who = r.name || (r.type === 'item' ? t('customer') : t('student'));
     var topic = lang === 'en' ? (r.topic_en || r.topic) : r.topic;
-    return '<figure class="review' + (clamp ? ' review--clamp' : '') + '" data-type="' + r.type + '">' +
+    return '<figure class="review' + (clamp ? ' review--clamp' : '') + '" data-type="' + r.type + '"' + (r.pending ? '' : ' data-review="' + ((window.REVIEWS || []).indexOf(r)) + '"') + '>' +
       (r.pending ? '<span class="chip review__pending">' + t('moderation') + '</span>' : '') +
       '<span class="review__mark" aria-hidden="true">“</span>' +
       '<blockquote lang="ru"><p>' + esc(r.text) + '</p></blockquote>' +
@@ -324,20 +340,22 @@ window.startApp = function () {
       '<button class="sound" data-sound aria-pressed="false">' + t('sound_off') + '</button></div>' +
       '<div class="process__text"><span class="label muted">' + t('process_label') + '</span><h2>' + t('process_h') + '</h2>' +
       '<p class="process__lead">' + t('process_lead') + '</p>' +
-      '<div class="care">' + t('care').map(function (c) {
-        return '<div><span class="label muted">' + c[0] + '</span><h3>' + c[1] + '</h3><p>' + c[2] + '</p></div>';
+      '<div class="care">' + t('care').map(function (c, i) {
+        var cp = 'texts.' + lang + '.care.' + i + '.';
+        return '<div><span class="label muted">' + ed(cp + 'label', c[0]) + '</span><h3>' + ed(cp + 'title', c[1]) + '</h3><p>' + ed(cp + 'text', c[2]) + '</p></div>';
       }).join('') + '</div><a class="link" href="#catalog">' + t('see_items') + '</a></div></div></section>';
   }
 
   function aboutBlock() {
 
     return '<section class="section section--white" id="about"><div class="wrap about">' +
-      '<div class="about__img"><img src="' + S.images.about + '" alt="' + t('about_alt') + '" loading="lazy"></div>' +
+      '<div class="about__img"><img src="' + S.images.about + '" data-img="site.images.about" alt="' + t('about_alt') + '" loading="lazy"></div>' +
       '<div class="about__text"><span class="label muted">' + t('about_label') + '</span><h2>' + (lang === 'en' ? 'Irina Utkina' : 'Ирина Уткина') + '</h2>' +
       '<p>' + t('about_p1') + '</p><p class="muted">' + t('about_p2') + '</p>' +
-      '<div class="facts">' + (S.facts || []).map(function (x) {
-        var v = Number(x.value) || 0, sfx = x.suffix || '';
-        return '<div><b data-count="' + v + '" data-suffix="' + esc(sfx) + '">' + num(v) + esc(sfx) + '</b><span>' + esc(lang === 'en' && x.label_en ? x.label_en : x.label) + '</span></div>';
+      '<div class="facts">' + (S.facts || []).map(function (x, i) {
+        var v = Number(x.value) || 0, sfx = x.suffix || '', fp = 'site.facts.' + i + '.';
+        var lbl = esc(lang === 'en' && x.label_en ? x.label_en : x.label);
+        return '<div><b' + (EDIT ? '' : ' data-count="' + v + '" data-suffix="' + esc(sfx) + '"') + '>' + ed(fp + 'value', String(v)) + esc(sfx) + '</b><span>' + ed(fp + (lang === 'en' ? 'label_en' : 'label'), lbl) + '</span></div>';
       }).join('') + '</div>' +
       '<p class="muted" style="font-size:14px">' + studio() + '. ' + t('about_p3') + '</p>' +
       '</div></div></section>';
@@ -408,7 +426,7 @@ window.startApp = function () {
           (inCart(k) ? '<a class="btn btn--ghost" href="#" data-open-cart>' + t('in_cart') + '</a>' : '<button class="btn btn--ghost" data-add="' + k + '">' + t('buy_materials') + '</button>') +
           '<a class="link" href="' + TG + '" target="_blank" rel="noopener">' + t('ask') + '</a></div></div>' + examples + '</article>';
       }).join('') +
-      '<article class="mk" id="mk-offline"><div class="mk__media"><img src="' + S.images.offline + '" alt="" loading="lazy"></div><div class="mk__body">' +
+      '<article class="mk" id="mk-offline"><div class="mk__media"><img src="' + S.images.offline + '" data-img="site.images.offline" alt="" loading="lazy"></div><div class="mk__body">' +
       '<span class="label muted">' + t('offline_label') + '</span><h2>' + t('offline_h') + '</h2>' +
       '<p class="mk__lead">' + t('offline_p') + '</p>' +
       '<div class="buy"><a class="btn btn--ghost" href="' + TG + '" target="_blank" rel="noopener">' + t('ask') + '</a></div></div></article>' +
@@ -453,7 +471,7 @@ window.startApp = function () {
   var observers = [];
   function enhance() {
     observers.forEach(function (o) { o.disconnect(); }); observers = [];
-    var canObserve = 'IntersectionObserver' in window && !reduceMotion;
+    var canObserve = 'IntersectionObserver' in window && !reduceMotion && !EDIT;
 
     document.querySelectorAll('[data-fog]').forEach(function (el) {
       if (!canObserve) { el.classList.add('is-in'); return; }
@@ -552,6 +570,7 @@ window.startApp = function () {
     document.title = (title ? title + ' — ' : '') + t('title_suffix');
     document.querySelectorAll('.nav a').forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + active); });
     closeMenu(); closeBooking(); closeCart(); enhance(); updateHeaderTone(); updateTotop();
+    if (window.__iuAfterRender) window.__iuAfterRender();
     if (header) { header.classList.remove('is-hidden'); lastY = window.scrollY; }
   }
 
@@ -833,6 +852,7 @@ window.startApp = function () {
   /* ---------- Прелоадер ---------- */
   (function preloader() {
     var pre = document.getElementById('preloader'); if (!pre) return;
+    if (EDIT) { pre.hidden = true; return; }
     var minTime = reduceMotion ? 0 : 2600, start = performance.now();
     function done() {
       setTimeout(function () {
@@ -860,6 +880,9 @@ window.startApp = function () {
     header.classList.remove('is-hidden', 'has-haze'); lastY = window.scrollY;
     renderHeaderDemo(); updateHeaderTone();
   });
+
+  /* перерисовка по команде админки (после правок в черновике) */
+  window.__iuRender = function () { shell(); route(true); };
 
   shell(); route(); renderCookie();
   renderHeaderDemo();
