@@ -1,0 +1,173 @@
+{
+  "items": [
+    {
+      "id": "konspekt",
+      "name": "50 оттенков природы",
+      "name_en": "50 Shades of Nature",
+      "type": "Конспект",
+      "type_en": "Guide",
+      "price": 7000,
+      "format": "Авторский конспект",
+      "format_en": "Original guide",
+      "level": "Для мастеров с опытом окрашивания",
+      "level_en": "For dyers with experience",
+      "cover": "assets/img/courses/konspekt-5.jpg",
+      "gallery": [
+        "assets/img/courses/konspekt-1.jpg",
+        "assets/img/courses/konspekt-2.jpg",
+        "assets/img/courses/konspekt-3.jpg",
+        "assets/img/courses/konspekt-4.jpg",
+        "assets/img/courses/konspekt-5.jpg",
+        "assets/img/courses/konspekt-6.jpg"
+      ],
+      "lead": "Более 10 лет я занимаюсь окрашиванием ткани растениями. За это время мне открылось множество приёмов и авторских находок. В конспекте я не рассказываю об основах окрашивания, а даю конкретные свои рецепты.",
+      "lead_en": "I have been dyeing fabric with plants for more than 10 years and have discovered many techniques of my own. This guide does not cover the basics — it gives my exact recipes.",
+      "facts": [
+        "30+ приёмов окрашивания",
+        "70+ работ разобрано подробно"
+      ],
+      "facts_en": [
+        "30+ dyeing techniques",
+        "70+ pieces explained in detail"
+      ],
+      "audience": "Если у вас есть опыт в окрашивании и представление о танинном и железном одеяле, и вы хотите повысить свой уровень — этот конспект для вас.",
+      "audience_en": "If you already dye fabric and know what tannin and iron blankets are, and you want to take your skills further, this guide is for you.",
+      "topics": [
+        {
+          "title": "Ярко-красный из марены",
+          "text": "Как получить чистый и яркий красный цвет из корней марены красильной. Краситель даёт красные оттенки, но добиться чистого красного непросто."
+        },
+        {
+          "title": "Розовые оттенки",
+          "text": "Марена даёт большой спектр оттенков, в том числе розовые. Реалистичные сухоцветы на розовом выглядят очень ажурно и романтично."
+        },
+        {
+          "title": "Эффект кракелюр",
+          "text": "Кракле, или эффект разбитого стекла, похож на старинные картины. Его можно получить из разных листьев, если немного с ними поработать."
+        },
+        {
+          "title": "Градиенты",
+          "text": "Переходы цвета в отпечатках листьев и на фоне. Плавный фон позволяет создавать многофункциональные изделия."
+        },
+        {
+          "title": "Эффект объёма",
+          "text": "3D-принт всегда удивляет: листья выглядят как живые, будто только что упали на ткань."
+        },
+        {
+          "title": "Рецепты",
+          "text": "Множество рецептов комбинаций красителей, протрав и т. д."
+        }
+      ],
+      "topics_en": [
+        {
+          "title": "Bright red from madder",
+          "text": "How to get a clean, vivid red from madder root. The dye gives red tones, but a pure bright red is hard to achieve."
+        },
+        {
+          "title": "Pink shades",
+          "text": "Madder gives a wide range of shades, including pinks. Realistic dried flowers on pink look delicate and romantic."
+        },
+        {
+          "title": "Craquelure",
+          "text": "The crackle, or broken-glass, effect looks like an old painting. You can get it from many leaves with a little preparation."
+        },
+        {
+          "title": "Gradients",
+          "text": "Colour transitions in the leaf prints and the background. A graded background makes pieces more versatile."
+        },
+        {
+          "title": "Volume",
+          "text": "A 3D print always surprises: the leaves look alive, as if they had just fallen on the fabric."
+        },
+        {
+          "title": "Recipes",
+          "text": "Many recipes for combining dyes, mordants and more."
+        }
+      ],
+      "outro": "Многие мастера уже оценили конспект, используют мои знания в окрашивании и называют его настольной книгой. Если остались вопросы или хотите увидеть больше работ из конспекта — напишите мне.",
+      "outro_en": "Many dyers already use this guide and call it their handbook. If you have questions or want to see more of the pieces from the guide, write to me."
+    },
+    {
+      "id": "brazil",
+      "name": "Бразильское дерево. Оттенки заката",
+      "name_en": "Brazilwood. Sunset shades",
+      "type": "Мастер-класс",
+      "type_en": "Workshop",
+      "price": 5500,
+      "format": "PDF + видео",
+      "format_en": "PDF + video",
+      "level": "Для новичков и опытных мастеров",
+      "level_en": "For beginners and experienced dyers",
+      "cover": "assets/img/courses/brazil-4.jpg",
+      "gallery": [
+        "assets/img/courses/brazil-1.jpg",
+        "assets/img/courses/brazil-2.jpg",
+        "assets/img/courses/brazil-3.jpg",
+        "assets/img/courses/brazil-4.jpg",
+        "assets/img/courses/brazil-5.jpg",
+        "assets/img/courses/brazil-6.jpg",
+        "assets/img/courses/brazil-7.jpg",
+        "assets/img/craft/mk-1.jpg",
+        "assets/img/craft/mk-2.jpg"
+      ],
+      "lead": "Экопринт — способ окрашивания ткани листьями и травами, когда растения оставляют свои отпечатки на ткани. В этом мастер-классе я описала, как получать яркие розовые оттенки из бразильского дерева.",
+      "lead_en": "Eco printing is a way of dyeing fabric with leaves and herbs, where the plants leave their prints on the cloth. In this workshop I explain how to get bright pink shades from brazilwood.",
+      "facts": [
+        "Авторский приём",
+        "Пошаговое описание"
+      ],
+      "facts_en": [
+        "Original technique",
+        "Step by step"
+      ],
+      "audience": "Мастер-класс подходит как новичкам, так и опытным мастерам. Всё подробно и пошагово описано.",
+      "audience_en": "The workshop suits both beginners and experienced dyers. Everything is described in detail, step by step.",
+      "topics": [
+        {
+          "title": "Растения",
+          "text": "Как обрабатывать растения для принтования и какие подходят лучше всего."
+        },
+        {
+          "title": "Подготовка ткани",
+          "text": "Как подготовить ткань к окрашиванию."
+        },
+        {
+          "title": "Бразильское дерево",
+          "text": "Как работать со щепой, стружкой и экстрактом бразильского дерева."
+        },
+        {
+          "title": "Шерсть и шёлк",
+          "text": "Особенности работы с разными волокнами."
+        },
+        {
+          "title": "Оттенки заката",
+          "text": "Как получать оттенки заката и эффект закатных облаков на ткани."
+        }
+      ],
+      "topics_en": [
+        {
+          "title": "Plants",
+          "text": "How to prepare plants for printing and which ones work best."
+        },
+        {
+          "title": "Preparing fabric",
+          "text": "How to prepare fabric for dyeing."
+        },
+        {
+          "title": "Brazilwood",
+          "text": "How to work with brazilwood chips, shavings and extract."
+        },
+        {
+          "title": "Wool and silk",
+          "text": "Working with different fibres."
+        },
+        {
+          "title": "Sunset shades",
+          "text": "How to get sunset shades and the effect of sunset clouds on fabric."
+        }
+      ],
+      "outro": "Приём, используемый в мастер-классе, — моя авторская находка. Если не знаете, где взять бразильское дерево, напишите мне — дам контакты.",
+      "outro_en": "The technique used in this workshop is my own discovery. If you don’t know where to get brazilwood, write to me and I’ll share contacts."
+    }
+  ]
+}

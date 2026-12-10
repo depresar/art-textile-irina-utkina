@@ -1,0 +1,88 @@
+{
+  "items": [
+    {
+      "id": "90",
+      "title": "Шёлковые платки",
+      "title_en": "Silk scarves",
+      "size": "90 × 90 см",
+      "size_en": "90 × 90 cm",
+      "material": "100% шёлк атлас",
+      "material_en": "100% silk satin",
+      "short_en": "",
+      "cover": "assets/img/products/p2-1.jpg",
+      "noSize": false
+    },
+    {
+      "id": "68",
+      "title": "Шёлковые платки",
+      "title_en": "Silk scarves",
+      "size": "68 × 68 см",
+      "size_en": "68 × 68 cm",
+      "material": "100% шёлк атлас",
+      "material_en": "100% silk satin",
+      "short_en": "",
+      "cover": "assets/img/products/p5-3.jpg",
+      "noSize": false
+    },
+    {
+      "id": "55",
+      "title": "Шёлковые платки",
+      "title_en": "Silk scarves",
+      "size": "55 × 55 см",
+      "size_en": "55 × 55 cm",
+      "material": "100% шёлк",
+      "material_en": "100% silk",
+      "short_en": "",
+      "cover": "assets/img/products/p6-4.jpg",
+      "noSize": false
+    },
+    {
+      "id": "scarf",
+      "title": "Шёлковые шарфы",
+      "title_en": "Long silk scarves",
+      "size": "180 × 55 см",
+      "size_en": "180 × 55 cm",
+      "material": "100% шёлк",
+      "material_en": "100% silk",
+      "short_en": "",
+      "cover": "assets/img/products/p1-4.jpg",
+      "noSize": false
+    },
+    {
+      "id": "stole",
+      "title": "Палантины",
+      "title_en": "Stoles",
+      "size": "200 × 70 см",
+      "size_en": "200 × 70 cm",
+      "material": "шерсть 70% / шёлк 30%",
+      "material_en": "70% wool / 30% silk",
+      "short_en": "",
+      "cover": "assets/img/products/p4-5.jpg",
+      "noSize": false
+    },
+    {
+      "id": "top",
+      "title": "Шёлковые топы",
+      "title_en": "Silk tops",
+      "size": "одежда из шёлка",
+      "size_en": "silk clothing",
+      "material": "100% шёлк атлас",
+      "material_en": "100% silk satin",
+      "short_en": "Tops",
+      "cover": "assets/img/products/p7-3.jpg",
+      "noSize": true
+    },
+    {
+      "id": "custom",
+      "title": "Нестандартные размеры",
+      "title_en": "Custom sizes",
+      "size": "большие и прямоугольные",
+      "size_en": "large and rectangular",
+      "material": "шёлк, шерсть",
+      "material_en": "silk, wool",
+      "short_en": "Custom",
+      "cover": "assets/img/products/p3-5.jpg",
+      "noSize": true
+    }
+  ]
+}

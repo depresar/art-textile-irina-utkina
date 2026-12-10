@@ -1,8 +1,9 @@
-(function () {
+/* Запускается из content.js, когда контент из content/*.json загружен */
+window.startApp = function () {
   'use strict';
   var S = window.SITE, I = window.I18N, LEGAL = window.LEGAL;
   var app = document.getElementById('app');
-  var IMG = function (name) { return 'assets/img/products/' + name + '.jpg'; };
+  var IMG = function (name) { return String(name).indexOf('/') !== -1 ? name : 'assets/img/products/' + name + '.jpg'; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TG = S.brand.socials[0].url;
@@ -200,7 +201,7 @@
       '<img src="' + IMG(p.hover) + '" alt="" loading="lazy"></div>' +
       '<div class="card__body"><span class="label card__kind">' + esc(p.kind) + (c.noSize ? '' : ' · ' + c.size) + '</span>' +
       '<span class="card__name">' + esc(p.name) + '</span>' +
-      '<span class="label unique card__unique">' + t('unique') + '</span>' +
+      (p.unique !== false ? '<span class="label unique card__unique">' + t('unique') + '</span>' : '') +
       '<span class="card__dyes">' + esc(p.dyes.join(', ')) + '</span>' +
       '<div class="card__row"><span class="price">' + rub(p.price) + '</span><span class="link" style="font-size:10px">' + t('more') + '</span></div></div></a>';
   }
@@ -221,8 +222,8 @@
   function home() {
     var m = t('manifesto');
     return '<section class="hero" data-tone="dark">' +
-      '<img src="' + IMG('p3-4') + '" alt="' + t('hero_alt1') + '">' +
-      '<img src="' + IMG('p5-1') + '" alt="' + t('hero_alt2') + '">' +
+      '<img src="' + S.images.hero_1 + '" alt="' + t('hero_alt1') + '">' +
+      '<img src="' + S.images.hero_2 + '" alt="' + t('hero_alt2') + '">' +
       '<div class="hero__text"><span class="label">' + t('hero_label') + '</span>' +
       '<h1>' + t('hero_h1') + '</h1>' +
       '<a class="link" href="#catalog">' + t('hero_cta') + '</a></div></section>' +
@@ -329,15 +330,15 @@
   }
 
   function aboutBlock() {
-    var f = t('facts');
+
     return '<section class="section section--white" id="about"><div class="wrap about">' +
-      '<div class="about__img"><img src="' + IMG('p7-1') + '" alt="' + t('about_alt') + '" loading="lazy"></div>' +
+      '<div class="about__img"><img src="' + S.images.about + '" alt="' + t('about_alt') + '" loading="lazy"></div>' +
       '<div class="about__text"><span class="label muted">' + t('about_label') + '</span><h2>' + (lang === 'en' ? 'Irina Utkina' : 'Ирина Уткина') + '</h2>' +
       '<p>' + t('about_p1') + '</p><p class="muted">' + t('about_p2') + '</p>' +
-      '<div class="facts">' +
-      '<div><b data-count="10" data-suffix="+">10+</b><span>' + f[0] + '</span></div>' +
-      '<div><b data-count="1000" data-suffix="+">' + num(1000) + '+</b><span>' + f[1] + '</span></div>' +
-      '<div><b data-count="30">30</b><span>' + f[2] + '</span></div></div>' +
+      '<div class="facts">' + (S.facts || []).map(function (x) {
+        var v = Number(x.value) || 0, sfx = x.suffix || '';
+        return '<div><b data-count="' + v + '" data-suffix="' + esc(sfx) + '">' + num(v) + esc(sfx) + '</b><span>' + esc(lang === 'en' && x.label_en ? x.label_en : x.label) + '</span></div>';
+      }).join('') + '</div>' +
       '<p class="muted" style="font-size:14px">' + studio() + '. ' + t('about_p3') + '</p>' +
       '</div></div></section>';
   }
@@ -370,7 +371,7 @@
       }).join('') + '</div>' +
       '<aside class="info"><span class="label muted">' + esc(p.kind) + '</span><h1>' + esc(p.name) + '</h1>' +
       '<span class="price">' + rub(p.price) + '</span>' +
-      '<span class="label unique">' + t('unique') + '</span>' +
+      (p.unique !== false ? '<span class="label unique">' + t('unique') + '</span>' : '') +
       '<p>' + esc(p.text) + '</p>' +
       '<dl class="specs"><div><dt>' + t('size') + '</dt><dd>' + size + '</dd></div><div><dt>' + t('material') + '</dt><dd>' + pc.material + '</dd></div>' +
       '<div><dt>' + t('dyes') + '</dt><dd>' + esc(p.dyes.join(', ')) + '</dd></div>' +
@@ -407,7 +408,7 @@
           (inCart(k) ? '<a class="btn btn--ghost" href="#" data-open-cart>' + t('in_cart') + '</a>' : '<button class="btn btn--ghost" data-add="' + k + '">' + t('buy_materials') + '</button>') +
           '<a class="link" href="' + TG + '" target="_blank" rel="noopener">' + t('ask') + '</a></div></div>' + examples + '</article>';
       }).join('') +
-      '<article class="mk" id="mk-offline"><div class="mk__media"><img src="' + IMG('p6-2') + '" alt="" loading="lazy"></div><div class="mk__body">' +
+      '<article class="mk" id="mk-offline"><div class="mk__media"><img src="' + S.images.offline + '" alt="" loading="lazy"></div><div class="mk__body">' +
       '<span class="label muted">' + t('offline_label') + '</span><h2>' + t('offline_h') + '</h2>' +
       '<p class="mk__lead">' + t('offline_p') + '</p>' +
       '<div class="buy"><a class="btn btn--ghost" href="' + TG + '" target="_blank" rel="noopener">' + t('ask') + '</a></div></div></article>' +
@@ -862,4 +863,4 @@
 
   shell(); route(); renderCookie();
   renderHeaderDemo();
-})();
+};

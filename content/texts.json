@@ -1,0 +1,90 @@
+{
+  "ru": {
+    "hero_label": "Экопринт · натуральные красители",
+    "hero_h1": "Натуральный шёлк, который <em>расписала природа</em>",
+    "hero_cta": "Смотреть коллекцию",
+    "manifesto_small": "Структура отпечатков и глубина оттенков захватывают внимание и поражают воображение. На шёлке натуральные красители выглядят особенно эффектно и при разном освещении способны менять свои оттенки.",
+    "process_h": "Как рождается платок",
+    "process_lead": "Листья, травы и сухоцветы раскладываются на ткань, полотно сворачивается и томится в отварах растений. Каждый отпечаток неповторим.",
+    "dyes_h": "Из чего рождается цвет",
+    "dyes_note": "Никакой химии: только растения и протравы. Оттенки на кружках примерные — на шёлке они живут и меняются от света.",
+    "about_p1": "Мастер по окрашиванию текстиля растениями. Совмещаю старинный способ окрашивания ткани отварами растений с экопринтом — созданием принтов из листьев и трав. Окрашиваю натуральный шёлк и шерсть, делаю платки, шарфы, палантины и одежду.",
+    "about_p2": "В работе использую не просто листья, а листья, выкопанные из-под снега, корни и кору растений. Создаю уникальные принты и оттенки, комбинируя разные растения. Провожу очные и онлайн мастер-классы, вместе с онлайн-школой рукоделия «Шкатулочка» веду бесплатные вебинары по окрашиванию.",
+    "about_p3": "Участница крафт-фестивалей в Москве, Санкт-Петербурге, Казани, Самаре и Архангельске.",
+    "catalog_note": "Платки, шарфы, палантины и топы из натурального шёлка и шерсти, окрашенные растениями.",
+    "custom_note": "Большие и прямоугольные платки, изделия под ваш запрос.",
+    "empty_p": "Изделия этого раздела Ирина создаёт небольшими сериями. Напишите, и она расскажет, что есть в мастерской сейчас, или сделает изделие на заказ.",
+    "delivery_p": "Доставка из Пензенской области по России и за рубеж. Способ и стоимость доставки согласовываются после оформления заявки.",
+    "color_p": "На шёлке натуральные красители при разном освещении меняют свои оттенки, поэтому вживую изделие может выглядеть немного иначе, чем на фото.",
+    "mk_page_p": "Авторские рецепты и приёмы окрашивания ткани растениями. Более 1000 учеников в 30 странах мира.",
+    "offline_p": "Ирина проводила очные мастер-классы в Москве, Архангельской области и Ташкенте. Напишите, чтобы узнать о ближайших датах.",
+    "contacts_p": "Пишите, чтобы заказать изделие, узнать о новых работах или задать вопрос о мастер-классах.",
+    "portfolio_p": "Платки, топы, фактуры и отпечатки. Нажмите на фото, чтобы рассмотреть ближе.",
+    "footer_about": "Платки, шарфы, палантины и топы из натурального шёлка и шерсти, окрашенные листьями, травами и корнями растений.",
+    "reviews_h": "Что говорят о работах",
+    "reviews_page_p": "Слова тех, кто носит платки Ирины и учится у неё окрашиванию растениями.",
+    "manifesto_1": "Мои работы — результат содружества природы и человека. Все принты выполнены настоящими листьями и травами, а оттенки получены из",
+    "manifesto_2": "отваров и корней растений.",
+    "care": [
+      {
+        "label": "Материал",
+        "title": "Натуральный шёлк и шерсть",
+        "text": "Платки и топы — 100% шёлк атлас. Палантины — шерсть 70% и шёлк 30%. Края подшиты на машинке московским швом."
+      },
+      {
+        "label": "Стойкость",
+        "title": "Цвет закреплён протравами",
+        "text": "Красители закрепляются протравами на высокой температуре. При правильном уходе натуральные красители очень стойкие."
+      },
+      {
+        "label": "Уход",
+        "title": "Бережная ручная стирка",
+        "text": "В слегка прохладной воде с нейтральным моющим средством."
+      }
+    ]
+  },
+  "en": {
+    "hero_label": "Eco print · natural dyes",
+    "hero_h1": "Natural silk, <em>painted by nature</em>",
+    "hero_cta": "View the collection",
+    "manifesto_small": "The texture of the prints and the depth of the shades catch the eye and stir the imagination. On silk, natural dyes look especially striking and shift their tones in different light.",
+    "process_h": "How a scarf is born",
+    "process_lead": "Leaves, herbs and dried flowers are laid on the fabric, then the cloth is rolled up and simmered in plant dye baths. Every print is unrepeatable.",
+    "dyes_h": "Where the colour comes from",
+    "dyes_note": "No synthetic chemistry: only plants and mordants. The swatches are approximate — on silk the shades live and change with the light.",
+    "about_p1": "I am a natural dyer. I combine the old craft of dyeing fabric with plant decoctions with eco printing — making prints from leaves and herbs. I dye natural silk and wool and make scarves, stoles and clothing.",
+    "about_p2": "I work not just with leaves, but with leaves dug out from under the snow, with roots and bark. I create unique prints and shades by combining different plants. I teach in-person and online workshops and host free dyeing webinars together with the “Shkatulochka” online craft school.",
+    "about_p3": "Featured at craft festivals in Moscow, Saint Petersburg, Kazan, Samara and Arkhangelsk.",
+    "catalog_note": "Scarves, stoles and tops of natural silk and wool, dyed with plants.",
+    "custom_note": "Large and rectangular scarves, pieces made to your request.",
+    "empty_p": "Irina makes pieces for this category in small batches. Write to her to find out what is in the studio right now, or to order a custom piece.",
+    "delivery_p": "Shipping from the Penza region across Russia and worldwide. Shipping method and cost are agreed after you place a request.",
+    "color_p": "Natural dyes on silk shift their tones in different light, so the piece may look slightly different in person than in the photos.",
+    "mk_page_p": "Original recipes and techniques for dyeing fabric with plants. Over 1,000 students in 30 countries.",
+    "offline_p": "Irina has taught in-person workshops in Moscow, the Arkhangelsk region and Tashkent. Write to find out about upcoming dates.",
+    "contacts_p": "Write to order a piece, hear about new work or ask about workshops.",
+    "portfolio_p": "Scarves, tops, textures and prints. Tap a photo to see it up close.",
+    "footer_about": "Scarves, stoles and tops of natural silk and wool, dyed with leaves, herbs and plant roots.",
+    "reviews_h": "What people say",
+    "reviews_page_p": "Words from those who wear Irina’s scarves and learn plant dyeing from her.",
+    "manifesto_1": "My work is a collaboration between nature and people. Every print is made with real leaves and herbs, and every shade comes from",
+    "manifesto_2": "plant decoctions and roots.",
+    "care": [
+      {
+        "label": "Material",
+        "title": "Natural silk and wool",
+        "text": "Scarves and tops are 100% silk satin. Stoles are 70% wool and 30% silk. Edges are finished with a rolled hem."
+      },
+      {
+        "label": "Fastness",
+        "title": "Colour fixed with mordants",
+        "text": "Dyes are fixed with mordants at high temperature. With proper care, natural dyes are very durable."
+      },
+      {
+        "label": "Care",
+        "title": "Gentle hand wash",
+        "text": "In cool water with a neutral detergent."
+      }
+    ]
+  }
+}

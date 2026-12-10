@@ -1,0 +1,58 @@
+{
+  "brand": {
+    "latin": "IRINA UTKINA",
+    "studio": "Мастерская в Пензенской области",
+    "studio_en": "Studio in the Penza region, Russia",
+    "socials": [
+      {
+        "name": "Telegram",
+        "name_en": "Telegram",
+        "handle": "@art_textile_by_irina_utkina",
+        "url": "https://t.me/art_textile_by_irina_utkina"
+      },
+      {
+        "name": "Instagram",
+        "name_en": "Instagram",
+        "handle": "@irinautkina.iu",
+        "url": "https://instagram.com/irinautkina.iu"
+      },
+      {
+        "name": "ВКонтакте",
+        "name_en": "VK",
+        "handle": "utkina.irina",
+        "url": "https://vk.com/utkina.irina"
+      }
+    ]
+  },
+  "images": {
+    "hero_1": "assets/img/products/p3-4.jpg",
+    "hero_2": "assets/img/products/p5-1.jpg",
+    "about": "assets/img/products/p7-1.jpg",
+    "offline": "assets/img/products/p6-2.jpg"
+  },
+  "facts": [
+    {
+      "value": 10,
+      "suffix": "+",
+      "label": "лет окрашиваю растениями",
+      "label_en": "years of plant dyeing"
+    },
+    {
+      "value": 1000,
+      "suffix": "+",
+      "label": "учеников",
+      "label_en": "students"
+    },
+    {
+      "value": 30,
+      "suffix": "",
+      "label": "стран мира",
+      "label_en": "countries"
+    }
+  ],
+  "settings": {
+    "consentPrechecked": false,
+    "headerMode": "fade",
+    "ordersEndpoint": ""
+  }
+}

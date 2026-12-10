@@ -1,24 +1,8 @@
 /*
- * Юридические документы сайта (шаблоны).
- * Тексты — типовые шаблоны; перед запуском продаж их стоит показать юристу.
- * Пустые поля (status, ogrnip, email, phone, address) просто не выводятся —
- * заполните их, когда появятся данные (например, статус ИП или самозанятой).
- * Реквизиты задаются один раз в SELLER — они подставляются во все документы и в подвал.
+ * Юридические документы сайта (типовые шаблоны). Тексты — здесь, реквизиты — в content/seller.json.
  */
-window.LEGAL = (function () {
-  var SELLER = {
-    name: 'Уткина Ирина Николаевна',
-    status: '',            /* напр. 'индивидуальный предприниматель' или 'плательщик налога на профессиональный доход (самозанятая)' */
-    inn: '582704747380',
-    ogrnip: '',            /* только для ИП */
-    region: 'Пензенская область',
-    address: '',           /* почтовый адрес для обращений, если нужен */
-    email: '',
-    phone: '',
-    telegram: 't.me/art_textile_by_irina_utkina',
-    site: 'irinautkina.ru',
-    date: '05.12.2026'
-  };
+/* Реквизиты продавца редактируются в админке (content/seller.json). */
+window.buildLegal = function (SELLER) {
   var s = SELLER;
   var who = s.name + (s.status ? ', ' + s.status : '') + ', ИНН ' + s.inn;
   var contactList = ['Telegram: ' + s.telegram];
@@ -106,4 +90,4 @@ window.LEGAL = (function () {
   ];
 
   return { seller: SELLER, docs: docs };
-})();
+};

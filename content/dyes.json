@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "name": "Марена красильная",
+      "name_en": "Madder",
+      "part": "корни",
+      "part_en": "roots",
+      "gives": "красные и розовые",
+      "gives_en": "reds and pinks",
+      "color": "#B0566E"
+    },
+    {
+      "name": "Бразильское дерево",
+      "name_en": "Brazilwood",
+      "part": "щепа, экстракт",
+      "part_en": "chips, extract",
+      "gives": "яркий розовый, закатные",
+      "gives_en": "bright pink, sunset tones",
+      "color": "#D27F93"
+    },
+    {
+      "name": "Синий сандал",
+      "name_en": "Logwood",
+      "part": "древесина",
+      "part_en": "heartwood",
+      "gives": "сизые и фиолетовые",
+      "gives_en": "dove greys and purples",
+      "color": "#5D4D73"
+    },
+    {
+      "name": "Луковая шелуха",
+      "name_en": "Onion skins",
+      "part": "отвар",
+      "part_en": "decoction",
+      "gives": "золотистые и медные",
+      "gives_en": "golds and coppers",
+      "color": "#C48D4E"
+    },
+    {
+      "name": "Кожура граната",
+      "name_en": "Pomegranate peel",
+      "part": "отвар",
+      "part_en": "decoction",
+      "gives": "тёплая охра",
+      "gives_en": "warm ochre",
+      "color": "#A98E5E"
+    },
+    {
+      "name": "Листья",
+      "name_en": "Leaves",
+      "part": "клён, дуб, ясень, каштан, скумпия",
+      "part_en": "maple, oak, ash, chestnut, smoke tree",
+      "gives": "отпечатки и фрески",
+      "gives_en": "prints and frescoes",
+      "color": "#6C5A4E"
+    }
+  ]
+}

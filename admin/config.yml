@@ -1,0 +1,313 @@
+# Панель управления сайтом irinautkina.ru (Sveltia CMS).
+# Каждое сохранение в админке — это коммит в репозиторий; сайт обновляется через 1–2 минуты.
+
+backend:
+  name: github
+  repo: depresar/art-textile-irina-utkina
+  branch: main
+  commit_messages:
+    update: "Админка: изменён раздел «{{slug}}»"
+    uploadMedia: "Админка: загружено фото {{path}}"
+    deleteMedia: "Админка: удалено фото {{path}}"
+
+site_url: https://irinautkina.ru
+display_url: https://irinautkina.ru
+logo:
+  src: /assets/img/favicon.svg
+
+# Все загруженные через админку фото попадают сюда
+media_folder: assets/img/uploads
+public_folder: /assets/img/uploads
+
+collections:
+  - name: content
+    label: Сайт
+    description: Всё содержимое сайта. Английские поля можно не заполнять — тогда в английской версии будет русский текст.
+    editor:
+      preview: false
+    files:
+
+      # ───────────────────────── ТОВАРЫ ─────────────────────────
+      - name: products
+        label: Товары
+        file: content/products.json
+        fields:
+          - name: items
+            label: Товары
+            label_singular: товар
+            widget: list
+            summary: "{{fields.name}} — {{fields.price}} ₽"
+            add_to_top: true
+            fields:
+              - { name: name, label: Название, widget: string }
+              - { name: name_en, label: Название (EN), widget: string, required: false }
+              - name: id
+                label: Номер товара
+                widget: string
+                hint: Уникальный номер — по нему открывается страница товара (#item-1). Для нового товара поставьте следующее свободное число. У существующих не меняйте.
+              - name: category
+                label: Раздел каталога
+                widget: relation
+                collection: content
+                file: categories
+                value_field: items.*.id
+                search_fields: [items.*.title, items.*.size]
+                display_fields: ["items.*.title", "items.*.size"]
+              - { name: kind, label: Тип изделия, widget: string, hint: "Например: Шёлковый платок каре" }
+              - { name: kind_en, label: Тип изделия (EN), widget: string, required: false }
+              - { name: price, label: Цена, widget: number, value_type: int, min: 0, hint: "В рублях, только число" }
+              - { name: size, label: Размер, widget: string, required: false, hint: "Заполнять, только если отличается от размера раздела (например, для топов)" }
+              - { name: text, label: Описание, widget: text }
+              - { name: text_en, label: Описание (EN), widget: text, required: false }
+              - { name: dyes, label: Красители и растения, widget: list, field: { name: dye, label: Краситель, widget: string } }
+              - { name: dyes_en, label: Красители (EN), widget: list, required: false, field: { name: dye, label: Краситель, widget: string } }
+              - name: images
+                label: Фотографии
+                widget: list
+                hint: Первое фото — обложка карточки. Порядок можно менять перетаскиванием.
+                field: { name: image, label: Фото, widget: image }
+              - { name: hover, label: Фото при наведении, widget: image, required: false, hint: "Показывается при наведении мыши на карточку. Если пусто — второе фото из списка." }
+              - { name: unique, label: Показывать «В единственном экземпляре», widget: boolean, default: true }
+              - { name: edge, label: Показывать «Края — московский шов», widget: boolean, default: true }
+              - { name: hidden, label: Скрыть с сайта, widget: boolean, default: false, hint: "Товар останется в админке, но пропадёт с сайта (например, если продан)." }
+          - name: common
+            label: Общее для всех товаров
+            widget: object
+            collapsed: true
+            fields:
+              - { name: material, label: Материал (по умолчанию), widget: string }
+              - { name: material_en, label: Материал (EN), widget: string, required: false }
+              - { name: care, label: Уход, widget: text }
+              - { name: care_en, label: Уход (EN), widget: text, required: false }
+
+      # ───────────────────────── РАЗДЕЛЫ КАТАЛОГА ─────────────────────────
+      - name: categories
+        label: Разделы каталога
+        file: content/categories.json
+        fields:
+          - name: items
+            label: Разделы
+            label_singular: раздел
+            widget: list
+            summary: "{{fields.title}} {{fields.size}}"
+            fields:
+              - { name: title, label: Название, widget: string }
+              - { name: title_en, label: Название (EN), widget: string, required: false }
+              - { name: id, label: Код раздела, widget: string, hint: "Латиницей, без пробелов (например: 90, scarf). Используется в адресе страницы. У существующих не меняйте — к нему привязаны товары." }
+              - { name: size, label: Размер / подпись, widget: string }
+              - { name: size_en, label: Размер / подпись (EN), widget: string, required: false }
+              - { name: material, label: Материал, widget: string }
+              - { name: material_en, label: Материал (EN), widget: string, required: false }
+              - { name: short_en, label: Короткое название для меню (EN), widget: string, required: false }
+              - { name: cover, label: Обложка, widget: image }
+              - { name: noSize, label: Не показывать размер в названии, widget: boolean, default: false, hint: "Для разделов вроде «Топы» и «Нестандартные размеры»" }
+
+      # ───────────────────────── МАСТЕР-КЛАССЫ ─────────────────────────
+      - name: masterclasses
+        label: Мастер-классы
+        file: content/masterclasses.json
+        fields:
+          - name: items
+            label: Мастер-классы и конспекты
+            label_singular: мастер-класс
+            widget: list
+            summary: "{{fields.name}} — {{fields.price}} ₽"
+            fields:
+              - { name: name, label: Название, widget: string }
+              - { name: name_en, label: Название (EN), widget: string, required: false }
+              - { name: id, label: Код, widget: string, hint: "Латиницей, без пробелов (например: konspekt). Используется в адресе (#mk-konspekt)." }
+              - { name: type, label: Тип, widget: string, hint: "Например: Мастер-класс или Конспект" }
+              - { name: type_en, label: Тип (EN), widget: string, required: false }
+              - { name: price, label: Цена, widget: number, value_type: int, min: 0 }
+              - { name: format, label: Формат, widget: string, hint: "Например: PDF + видео" }
+              - { name: format_en, label: Формат (EN), widget: string, required: false }
+              - { name: level, label: Для кого, widget: string }
+              - { name: level_en, label: Для кого (EN), widget: string, required: false }
+              - { name: cover, label: Обложка, widget: image }
+              - { name: gallery, label: Примеры работ, widget: list, required: false, field: { name: image, label: Фото, widget: image } }
+              - { name: lead, label: Вступление, widget: text }
+              - { name: lead_en, label: Вступление (EN), widget: text, required: false }
+              - { name: facts, label: Плашки с фактами, widget: list, field: { name: fact, label: Факт, widget: string } }
+              - { name: facts_en, label: Плашки (EN), widget: list, required: false, field: { name: fact, label: Факт, widget: string } }
+              - { name: audience, label: Кому подойдёт, widget: text }
+              - { name: audience_en, label: Кому подойдёт (EN), widget: text, required: false }
+              - name: topics
+                label: Что внутри
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Заголовок, widget: string }
+                  - { name: text, label: Текст, widget: text }
+              - name: topics_en
+                label: Что внутри (EN)
+                widget: list
+                required: false
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Заголовок, widget: string }
+                  - { name: text, label: Текст, widget: text }
+              - { name: outro, label: Заключение, widget: text }
+              - { name: outro_en, label: Заключение (EN), widget: text, required: false }
+
+      # ───────────────────────── ОТЗЫВЫ ─────────────────────────
+      - name: reviews
+        label: Отзывы
+        file: content/reviews.json
+        fields:
+          - name: items
+            label: Отзывы
+            label_singular: отзыв
+            widget: list
+            add_to_top: true
+            summary: "{{fields.name}} · {{fields.topic}}"
+            fields:
+              - { name: text, label: Текст отзыва, widget: text }
+              - { name: name, label: Имя, widget: string, required: false, hint: "Если пусто — будет подпись «Покупательница» или «Ученица»" }
+              - name: type
+                label: О чём отзыв
+                widget: select
+                default: item
+                options:
+                  - { label: Об изделии, value: item }
+                  - { label: Об обучении, value: course }
+              - { name: topic, label: Подпись (тема), widget: string, hint: "Например: Шёлковые платки" }
+              - { name: topic_en, label: Подпись (EN), widget: string, required: false }
+
+      # ───────────────────────── ТЕКСТЫ САЙТА ─────────────────────────
+      - name: texts
+        label: Тексты сайта
+        file: content/texts.json
+        fields:
+          - name: ru
+            label: Русская версия
+            widget: object
+            fields: &texts
+              - { name: hero_label, label: "Главный экран — надпись над заголовком", widget: string }
+              - { name: hero_h1, label: "Главный экран — заголовок", widget: string, hint: "Часть, обёрнутая в <em>…</em>, выделяется курсивом" }
+              - { name: hero_cta, label: "Главный экран — кнопка", widget: string }
+              - { name: manifesto_1, label: "Манифест — основная часть", widget: text }
+              - { name: manifesto_2, label: "Манифест — выделенное окончание", widget: string }
+              - { name: manifesto_small, label: "Манифест — текст под ним", widget: text }
+              - { name: process_h, label: "Мастерская — заголовок", widget: string }
+              - { name: process_lead, label: "Мастерская — текст рядом с видео", widget: text }
+              - name: care
+                label: "Мастерская — Материал / Стойкость / Уход"
+                widget: list
+                summary: "{{fields.label}}: {{fields.title}}"
+                fields:
+                  - { name: label, label: Подпись, widget: string }
+                  - { name: title, label: Заголовок, widget: string }
+                  - { name: text, label: Текст, widget: text }
+              - { name: dyes_h, label: "Палитра — заголовок", widget: string }
+              - { name: dyes_note, label: "Палитра — пояснение", widget: text }
+              - { name: about_p1, label: "О мастере — первый абзац", widget: text }
+              - { name: about_p2, label: "О мастере — второй абзац", widget: text }
+              - { name: about_p3, label: "О мастере — строка под цифрами", widget: text }
+              - { name: reviews_h, label: "Отзывы — заголовок на главной", widget: string }
+              - { name: reviews_page_p, label: "Отзывы — текст на странице отзывов", widget: text }
+              - { name: catalog_note, label: "Каталог — подзаголовок", widget: text }
+              - { name: custom_note, label: "Каталог — подзаголовок раздела нестандартных размеров", widget: text }
+              - { name: empty_p, label: "Каталог — текст пустого раздела", widget: text }
+              - { name: delivery_p, label: "Товар — «Доставка и оплата»", widget: text }
+              - { name: color_p, label: "Товар — «Почему цвет может отличаться»", widget: text }
+              - { name: mk_page_p, label: "Мастер-классы — подзаголовок страницы", widget: text }
+              - { name: offline_p, label: "Мастер-классы — текст об очных занятиях", widget: text }
+              - { name: portfolio_p, label: "Портфолио — подзаголовок", widget: text }
+              - { name: contacts_p, label: "Контакты — подзаголовок", widget: text }
+              - { name: footer_about, label: "Подвал — описание", widget: text }
+          - name: en
+            label: Английская версия
+            widget: object
+            collapsed: true
+            fields: *texts
+
+      # ───────────────────────── ГЛАВНАЯ: ФОТО И ЦИФРЫ ─────────────────────────
+      - name: site
+        label: Фото, цифры, соцсети
+        file: content/site.json
+        fields:
+          - name: images
+            label: Фото на сайте
+            widget: object
+            fields:
+              - { name: hero_1, label: Главный экран — фото слева, widget: image }
+              - { name: hero_2, label: Главный экран — фото справа, widget: image, hint: "На телефоне показывается только левое фото" }
+              - { name: about, label: Фото в блоке «О мастере», widget: image }
+              - { name: offline, label: Фото «Офлайн мастер-классы», widget: image }
+          - name: facts
+            label: Цифры в блоке «О мастере»
+            widget: list
+            summary: "{{fields.value}}{{fields.suffix}} {{fields.label}}"
+            fields:
+              - { name: value, label: Число, widget: number, value_type: int }
+              - { name: suffix, label: После числа, widget: string, required: false, hint: "Например: +" }
+              - { name: label, label: Подпись, widget: string }
+              - { name: label_en, label: Подпись (EN), widget: string, required: false }
+          - name: brand
+            label: Бренд и соцсети
+            widget: object
+            fields:
+              - { name: latin, label: Название латиницей (логотип), widget: string }
+              - { name: studio, label: Мастерская (где), widget: string }
+              - { name: studio_en, label: Мастерская (EN), widget: string, required: false }
+              - name: socials
+                label: Соцсети
+                widget: list
+                summary: "{{fields.name}} {{fields.handle}}"
+                hint: Первая в списке — основная, на неё ведут кнопки «Написать в Telegram» и «Задать вопрос».
+                fields:
+                  - { name: name, label: Название, widget: string }
+                  - { name: name_en, label: Название (EN), widget: string, required: false }
+                  - { name: handle, label: Ник, widget: string }
+                  - { name: url, label: Ссылка, widget: string }
+          - name: settings
+            label: Технические настройки
+            widget: object
+            collapsed: true
+            fields:
+              - { name: consentPrechecked, label: Галочка согласия стоит заранее, widget: boolean, hint: "По 152-ФЗ лучше оставить выключенной" }
+              - name: headerMode
+                label: Поведение шапки
+                widget: select
+                options:
+                  - { label: Дымка под шапкой, value: fade }
+                  - { label: Прячется при прокрутке вниз, value: hide }
+                  - { label: Всегда на месте, value: static }
+              - { name: ordersEndpoint, label: Адрес функции приёма заказов (Telegram), widget: string, required: false, hint: "Не меняйте без необходимости" }
+
+      # ───────────────────────── ПАЛИТРА ─────────────────────────
+      - name: dyes
+        label: Палитра — красители
+        file: content/dyes.json
+        fields:
+          - name: items
+            label: Красители
+            label_singular: краситель
+            widget: list
+            summary: "{{fields.name}}"
+            fields:
+              - { name: name, label: Название, widget: string }
+              - { name: name_en, label: Название (EN), widget: string, required: false }
+              - { name: part, label: Что используется, widget: string }
+              - { name: part_en, label: Что используется (EN), widget: string, required: false }
+              - { name: gives, label: Какие оттенки даёт, widget: string }
+              - { name: gives_en, label: Оттенки (EN), widget: string, required: false }
+              - { name: color, label: Цвет кружка, widget: color }
+
+      # ───────────────────────── РЕКВИЗИТЫ ─────────────────────────
+      - name: seller
+        label: Реквизиты и контакты продавца
+        file: content/seller.json
+        # Подставляются во все документы (политика ПД, согласие, cookie, оферта) и в подвал сайта.
+        fields:
+          - { name: name, label: ФИО, widget: string }
+          - { name: inn, label: ИНН, widget: string }
+          - { name: status, label: Статус, widget: string, required: false, hint: "Например: индивидуальный предприниматель / самозанятая. Пусто — не выводится" }
+          - { name: ogrnip, label: ОГРНИП, widget: string, required: false, hint: "Только для ИП" }
+          - { name: region, label: Регион, widget: string }
+          - { name: address, label: Почтовый адрес, widget: string, required: false }
+          - { name: email, label: E-mail, widget: string, required: false }
+          - { name: phone, label: Телефон, widget: string, required: false }
+          - { name: telegram, label: Telegram, widget: string }
+          - { name: site, label: Адрес сайта, widget: string }
+          - { name: date, label: Дата редакции документов, widget: string }
