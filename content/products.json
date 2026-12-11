@@ -7,6 +7,33 @@
   },
   "items": [
     {
+      "id": "12",
+      "category": "stole",
+      "name": "Папоротниковый лес",
+      "name_en": "",
+      "kind": "Палантин из шерсти",
+      "kind_en": "",
+      "price": 12000,
+      "size": "",
+      "text": "Палантин из шерсти и шёлка окрашен вручную листьями папоротника, отваром луковой шелухи и синим сандалом. ",
+      "text_en": "",
+      "dyes": [
+        "Папоротник",
+        "Луковая шелуха",
+        "Синий сандал"
+      ],
+      "dyes_en": [],
+      "images": [
+        "assets/img/uploads/20261211-gn1se1.webp",
+        "assets/img/uploads/20261211-yormxl.webp",
+        "assets/img/uploads/20261211-vap0xl.webp"
+      ],
+      "hover": "",
+      "unique": true,
+      "edge": true,
+      "hidden": false
+    },
+    {
       "id": "11",
       "category": "stole",
       "name": "Сухоцветы гортензии ",
