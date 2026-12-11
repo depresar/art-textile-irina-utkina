@@ -7,21 +7,67 @@
   },
   "items": [
     {
+      "id": "9",
+      "category": "90",
+      "name": "Новый товар",
+      "name_en": "",
+      "kind": "Шёлковый платок",
+      "kind_en": "",
+      "price": 0,
+      "size": "",
+      "text": "",
+      "text_en": "",
+      "dyes": [],
+      "dyes_en": [],
+      "images": [],
+      "hover": "",
+      "unique": true,
+      "edge": true,
+      "hidden": true
+    },
+    {
+      "id": "8",
+      "category": "90",
+      "name": "Прелый ясень в монохроме",
+      "name_en": "",
+      "kind": "Шёлковый платок",
+      "kind_en": "",
+      "price": 9500,
+      "size": "",
+      "text": "Шёлковый платок окрашен листьями ясеня выкопанными зимой из под снега, синим сандалом и отваром луковой шелухи. ",
+      "text_en": "",
+      "dyes": [
+        "прелые листья ясеня",
+        "синий сандал",
+        "луковая шелуха"
+      ],
+      "dyes_en": [],
+      "images": [
+        "assets/img/uploads/20261211-xywcuw.webp",
+        "assets/img/uploads/20261211-przauq.webp",
+        "assets/img/uploads/20261211-pjsaro.webp",
+        "assets/img/uploads/20261211-znxvf7.webp"
+      ],
+      "hover": "",
+      "unique": true,
+      "edge": true,
+      "hidden": false
+    },
+    {
       "id": "1",
       "category": "90",
-      "name": "Клён и синий сандал",
+      "name": "Скумпия и корни марены красильной",
       "name_en": "Maple and logwood",
       "kind": "Шёлковый платок каре",
       "kind_en": "Silk square scarf",
       "price": 9000,
       "size": "",
-      "text": "Шёлковый платок окрашен вручную листьями клёна и дуба, отваром корней марены красильной и синим сандалом.",
+      "text": "Шёлковый платок окрашен вручную листьями скумпии, корнями из Сурского водохранилища и отваром корней марены красильной. ",
       "text_en": "Silk scarf hand-dyed with maple and oak leaves, a madder root decoction and logwood.",
       "dyes": [
-        "листья клёна",
-        "листья дуба",
-        "корни марены красильной",
-        "синий сандал"
+        "листья скумии",
+        "корни из Сурского водохранилища",
+        "корни марены красильной"
       ],
       "dyes_en": [
         "maple leaves",
@@ -30,14 +76,13 @@
         "logwood"
       ],
       "images": [
-        "assets/img/products/p1-3.jpg",
-        "assets/img/products/p1-2.jpg",
-        "assets/img/products/p1-1.jpg",
-        "assets/img/products/p1-4.jpg",
-        "assets/img/products/p1-5.jpg",
-        "assets/img/products/p1-6.jpg"
+        "assets/img/uploads/20261211-47icgp.webp",
+        "assets/img/uploads/20261211-2rtizy.webp",
+        "assets/img/uploads/20261211-xu6jmp.webp",
+        "assets/img/uploads/20261211-b0146x.webp",
+        "assets/img/uploads/20261211-rhrh31.webp"
       ],
-      "hover": "assets/img/products/p1-2.jpg",
+      "hover": "",
       "unique": true,
       "edge": true,
       "hidden": false
