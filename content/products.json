@@ -38,21 +38,30 @@
     {
       "id": "9",
       "category": "90",
-      "name": "Новый товар",
+      "name": "Папоротник и корни марены красильной",
       "name_en": "",
       "kind": "Шёлковый платок",
       "kind_en": "",
-      "price": 0,
+      "price": 9000,
       "size": "",
-      "text": "",
+      "text": "Шёлковый платок окрашен листьями папоротника обработанными отваром корней марены красильной. ",
       "text_en": "",
-      "dyes": [],
+      "dyes": [
+        "папоротник",
+        "корни марены красильной"
+      ],
       "dyes_en": [],
-      "images": [],
+      "images": [
+        "assets/img/uploads/20261211-qhk2qu.webp",
+        "assets/img/uploads/20261211-nfhb8i.webp",
+        "assets/img/uploads/20261211-fleohj.webp",
+        "assets/img/uploads/20261211-9rwleq.webp",
+        "assets/img/uploads/20261211-1aa5ao.webp"
+      ],
       "hover": "",
       "unique": true,
       "edge": true,
-      "hidden": true
+      "hidden": false
     },
     {
       "id": "8",
