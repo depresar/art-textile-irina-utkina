@@ -7,6 +7,35 @@
   },
   "items": [
     {
+      "id": "11",
+      "category": "stole",
+      "name": "Сухоцветы гортензии ",
+      "name_en": "",
+      "kind": "Шерстяной палантин",
+      "kind_en": "",
+      "price": 12000,
+      "size": "",
+      "text": "Палантин из шерсти и шёлка окрашен вручную сухоцветами гортензии, отваром корней марены красильной, синим сандалом и отваром луковой шелухи. ",
+      "text_en": "",
+      "dyes": [
+        "сухоцветы гортензии",
+        "корень марены красильной",
+        "синий сандал",
+        "луковая шелуха"
+      ],
+      "dyes_en": [],
+      "images": [
+        "assets/img/uploads/20261211-1ufeub.webp",
+        "assets/img/uploads/20261211-9v13cr.webp",
+        "assets/img/uploads/20261211-258ivl.webp",
+        "assets/img/uploads/20261211-rqx3sn.webp"
+      ],
+      "hover": "",
+      "unique": true,
+      "edge": true,
+      "hidden": false
+    },
+    {
       "id": "10",
       "category": "90",
       "name": "Фрески прелого ясеня ",
