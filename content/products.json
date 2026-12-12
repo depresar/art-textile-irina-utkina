@@ -7,6 +7,37 @@
   },
   "items": [
     {
+      "id": "18",
+      "category": "90",
+      "name": "Рейнутрия японская в античном золоте",
+      "name_en": "",
+      "kind": "Шёлковый платок",
+      "kind_en": "",
+      "price": 9500,
+      "size": "",
+      "text": "Платок окрашен вручную листьями рейнутрии японской, листьями вербы, отваром дубовых желудей и отваром кожуры граната. Авторский прием в окрашивании для создания оттенков античного золота.",
+      "text_en": "",
+      "dyes": [
+        "листья рейнутрии японской",
+        "листья вербы",
+        "дубовые жёлуди",
+        "кожура граната"
+      ],
+      "dyes_en": [],
+      "images": [
+        "assets/img/uploads/20261212-mya1vm.webp",
+        "assets/img/uploads/20261212-dfmt2b.webp",
+        "assets/img/uploads/20261212-5ak0g0.webp",
+        "assets/img/uploads/20261212-emnt7o.webp",
+        "assets/img/uploads/20261212-ofnebf.webp",
+        "assets/img/uploads/20261212-x3m1aq.webp"
+      ],
+      "hover": "",
+      "unique": true,
+      "edge": true,
+      "hidden": false
+    },
+    {
       "id": "17",
       "category": "90",
       "name": "Фрески клёна и марена красильная",
