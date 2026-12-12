@@ -7,6 +7,33 @@
   },
   "items": [
     {
+      "id": "15",
+      "category": "55",
+      "name": "Око природы ",
+      "name_en": "",
+      "kind": "Шёлковый платок",
+      "kind_en": "",
+      "price": 4000,
+      "size": "",
+      "text": "Шейный шёлковый платок окрашен вручную семенными коробочками ясеня, отваром корней марены красильной и синим сандалом. ",
+      "text_en": "",
+      "dyes": [
+        "вертолётики ясеня",
+        "корни марены красильной",
+        "синий сандал"
+      ],
+      "dyes_en": [],
+      "images": [
+        "assets/img/uploads/20261212-7ejujs.webp",
+        "assets/img/uploads/20261212-3iuouq.webp",
+        "assets/img/uploads/20261212-0imcim.webp"
+      ],
+      "hover": "",
+      "unique": true,
+      "edge": true,
+      "hidden": false
+    },
+    {
       "id": "14",
       "category": "stole",
       "name": "Сухоцветы и марена красильная ",
