@@ -336,16 +336,16 @@
     {
       "id": "5",
       "category": "68",
-      "name": "Красный клён",
+      "name": "Купена и марена красильная ",
       "name_en": "Red maple",
       "kind": "Шёлковый платок квадрат",
       "kind_en": "Silk square scarf",
       "price": 6500,
       "size": "",
-      "text": "Шёлковый платок окрашен вручную листьями клёна и отваром корней марены красильной. Ажурный фон создан при помощи винтажных советских занавесок.",
+      "text": "Шёлковый платок окрашен вручную листьями купены собранной поздней осенью в лесу и отваром корней марены красильной. ",
       "text_en": "Silk scarf hand-dyed with maple leaves and a madder root decoction. The lace background was printed with vintage Soviet curtains.",
       "dyes": [
-        "листья клёна",
+        "листья купены",
         "корни марены красильной"
       ],
       "dyes_en": [
@@ -353,14 +353,13 @@
         "madder root"
       ],
       "images": [
-        "assets/img/products/p5-3.jpg",
-        "assets/img/products/p5-1.jpg",
-        "assets/img/products/p5-4.jpg",
-        "assets/img/products/p5-2.jpg",
-        "assets/img/products/p5-5.jpg",
-        "assets/img/products/p5-6.jpg"
+        "assets/img/uploads/20261212-jwpew7.webp",
+        "assets/img/uploads/20261212-qrz1mc.webp",
+        "assets/img/uploads/20261212-bzbkcy.webp",
+        "assets/img/uploads/20261212-vhmadm.webp",
+        "assets/img/uploads/20261212-v4f31x.webp"
       ],
-      "hover": "assets/img/products/p5-1.jpg",
+      "hover": "",
       "unique": true,
       "edge": true,
       "hidden": false
