@@ -7,6 +7,32 @@
   },
   "items": [
     {
+      "id": "16",
+      "category": "90",
+      "name": "Корни Сурского ",
+      "name_en": "",
+      "kind": "Шёлковый платок",
+      "kind_en": "",
+      "price": 9000,
+      "size": "",
+      "text": "Платок окрашен вручную корнями из Сурского водохранилища и отваром корней марены красильной. ",
+      "text_en": "",
+      "dyes": [
+        "корни растений",
+        "корни марены красильной"
+      ],
+      "dyes_en": [],
+      "images": [
+        "assets/img/uploads/20261212-qizte9.webp",
+        "assets/img/uploads/20261212-8omnzv.webp",
+        "assets/img/uploads/20261212-pi8jg2.webp"
+      ],
+      "hover": "",
+      "unique": true,
+      "edge": true,
+      "hidden": false
+    },
+    {
       "id": "15",
       "category": "55",
       "name": "Око природы ",
