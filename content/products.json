@@ -367,20 +367,18 @@
     {
       "id": "6",
       "category": "68",
-      "name": "Скумпия и дуб",
+      "name": "Верба и рейнутрия японская ",
       "name_en": "Smoke tree and oak",
       "kind": "Шёлковый платок квадрат",
       "kind_en": "Silk square scarf",
       "price": 6500,
       "size": "",
-      "text": "В окрашивании платка участвовали листья скумпии и дуба, луковая шелуха, корень марены красильной и синий сандал.",
+      "text": "В окрашивании платка участвовали листья вербы и рейнутрии японмкой, корень марены красильной и дубовые жёлуди. ",
       "text_en": "Dyed with smoke tree and oak leaves, onion skins, madder root and logwood.",
       "dyes": [
-        "листья скумпии",
-        "листья дуба",
-        "луковая шелуха",
-        "корни марены красильной",
-        "синий сандал"
+        "листья вербы",
+        "листья рейнутрии японской(сахалинский тростник)",
+        "корни марены красильной"
       ],
       "dyes_en": [
         "smoke tree leaves",
@@ -390,13 +388,14 @@
         "logwood"
       ],
       "images": [
-        "assets/img/products/p6-4.jpg",
-        "assets/img/products/p6-1.jpg",
-        "assets/img/products/p6-2.jpg",
-        "assets/img/products/p6-3.jpg",
-        "assets/img/products/p6-5.jpg"
+        "assets/img/uploads/20261212-5ywtbq.webp",
+        "assets/img/uploads/20261212-uvpjdj.webp",
+        "assets/img/uploads/20261212-n3sh2f.webp",
+        "assets/img/uploads/20261212-pjs6m1.webp",
+        "assets/img/uploads/20261212-k3hfwi.webp",
+        "assets/img/uploads/20261212-0mu8ws.webp"
       ],
-      "hover": "assets/img/products/p6-1.jpg",
+      "hover": "",
       "unique": true,
       "edge": true,
       "hidden": false
