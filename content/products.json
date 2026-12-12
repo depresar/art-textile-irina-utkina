@@ -7,6 +7,35 @@
   },
   "items": [
     {
+      "id": "17",
+      "category": "90",
+      "name": "Фрески клёна и марена красильная",
+      "name_en": "",
+      "kind": "Шёлковый платок",
+      "kind_en": "",
+      "price": 9500,
+      "size": "",
+      "text": "Платок окрашен вручную листьями клёна, собранными из под снега зимой и отваром корней марены красильной. Такие листья дают эффект фресок .",
+      "text_en": "",
+      "dyes": [
+        "листья клёна",
+        "корни марены красильной"
+      ],
+      "dyes_en": [],
+      "images": [
+        "assets/img/uploads/20261212-fem7z6.webp",
+        "assets/img/uploads/20261212-tku5vu.webp",
+        "assets/img/uploads/20261212-ivn6ac.webp",
+        "assets/img/uploads/20261212-sqjvca.webp",
+        "assets/img/uploads/20261212-kqxq05.webp",
+        "assets/img/uploads/20261212-4nzzjr.webp"
+      ],
+      "hover": "",
+      "unique": true,
+      "edge": true,
+      "hidden": false
+    },
+    {
       "id": "16",
       "category": "90",
       "name": "Корни Сурского ",
