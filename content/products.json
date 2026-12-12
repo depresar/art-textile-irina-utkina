@@ -7,6 +7,37 @@
   },
   "items": [
     {
+      "id": "20",
+      "category": "90",
+      "name": "Клён, лунария и винтажное кружево ",
+      "name_en": "",
+      "kind": "Шёлковый платок",
+      "kind_en": "",
+      "price": 9000,
+      "size": "",
+      "text": "Шёлковый платок окрашен вручную листьями татарского клёна, лунарий, семенные коробочки ясеня, корнями марены красильной. Ажурный фон создан о помощи советского тюля.",
+      "text_en": "",
+      "dyes": [
+        "листья клёна",
+        "лунария",
+        "семена ясеня",
+        "корни марены красильной"
+      ],
+      "dyes_en": [],
+      "images": [
+        "assets/img/uploads/20261212-ehzpig.webp",
+        "assets/img/uploads/20261212-byxgc7.webp",
+        "assets/img/uploads/20261212-j33vca.webp",
+        "assets/img/uploads/20261212-zweoty.webp",
+        "assets/img/uploads/20261212-kp8hj9.webp",
+        "assets/img/uploads/20261212-z4pojm.webp"
+      ],
+      "hover": "",
+      "unique": true,
+      "edge": true,
+      "hidden": false
+    },
+    {
       "id": "19",
       "category": "90",
       "name": "Купена и марена красильная ",
