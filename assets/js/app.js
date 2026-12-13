@@ -56,7 +56,10 @@ window.startApp = function () {
   var common = function () { return lang === 'en' ? Object.assign({}, S.productCommon, I.en.productCommon) : S.productCommon; };
   var dyes = function () { return S.dyes.map(function (d, i) { return lang === 'en' ? Object.assign({}, d, I.en.dyes[i]) : d; }); };
   var studio = function () { return lang === 'en' ? I.en.brand.studio : S.brand.studio; };
-  var socialName = function (s) { return (lang === 'en' && I.en.brand.socials[s.name]) || s.name; };
+  var socialName = function (s) { return ((lang === 'en' && I.en.brand.socials[s.name]) || s.name) + (isMeta(s) ? '*' : ''); };
+  /* Соцсети Meta (Instagram, Facebook) по закону помечаются звёздочкой со сноской */
+  function isMeta(s) { return /instagram|facebook|fb\.com/i.test((s.name || '') + ' ' + (s.url || '')); }
+  function metaNote(cls) { return S.brand.socials.some(isMeta) ? '<p class="' + cls + '">' + t('meta_note') + '</p>' : ''; }
 
   function catShort(c) {
     if (c.short) return c.short;
@@ -449,7 +452,7 @@ window.startApp = function () {
       '<p>' + t('contacts_p') + '</p></header>' +
       '<div class="contacts">' + S.brand.socials.map(function (s) {
         return '<a class="contact" href="' + s.url + '" target="_blank" rel="noopener"><span class="label muted">' + socialName(s) + '</span><h3>' + s.handle + '</h3><p>' + s.url.replace('https://', '') + '</p></a>';
-      }).join('') + '</div></div><div style="height:var(--section)"></div>' + aboutBlock();
+      }).join('') + '</div>' + metaNote('meta-note') + '</div><div style="height:var(--section)"></div>' + aboutBlock();
   }
 
   function legalPage(id) {
@@ -602,7 +605,7 @@ window.startApp = function () {
       '<h4 class="label" style="margin-top:32px">' + t('footer_social') + '</h4><ul>' + S.brand.socials.map(function (x) { return '<li><a href="' + x.url + '" target="_blank" rel="noopener">' + socialName(x) + '</a></li>'; }).join('') + '</ul></div>' +
       '<div><h4 class="label">' + t('footer_legal') + '</h4><ul>' + LEGAL.docs.map(function (d) { return '<li><a href="#' + d.id + '">' + d.title + '</a></li>'; }).join('') + '</ul></div></div>' +
       '<div class="footer__bottom"><span>© ' + new Date().getFullYear() + ' ' + t('copyright') + '</span>' +
-      '<span>' + s.name + ', ' + (lang === 'en' ? 'Tax ID (INN) ' : 'ИНН ') + s.inn + '</span><span>' + studio() + '</span></div></div>';
+      '<span>' + s.name + ', ' + (lang === 'en' ? 'Tax ID (INN) ' : 'ИНН ') + s.inn + '</span><span>' + studio() + '</span></div>' + metaNote('meta-note meta-note--footer') + '</div>';
     updateCount();
   }
   function setBurger(open) {

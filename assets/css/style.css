@@ -702,3 +702,7 @@ body.menu-open .header::before { opacity: 0; }
 
 /* Скрытое поле-ловушка для спам-ботов */
 .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0; }
+
+/* Сноска о Meta (Instagram) */
+.meta-note { margin-top: 20px; font-size: 12px; line-height: 1.5; color: var(--stone); max-width: 760px; }
+.meta-note--footer { margin-top: 16px; color: rgba(243, 244, 245, .45); max-width: none; }
