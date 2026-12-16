@@ -605,7 +605,8 @@ window.startApp = function () {
       '<h4 class="label" style="margin-top:32px">' + t('footer_social') + '</h4><ul>' + S.brand.socials.map(function (x) { return '<li><a href="' + x.url + '" target="_blank" rel="noopener">' + socialName(x) + '</a></li>'; }).join('') + '</ul></div>' +
       '<div><h4 class="label">' + t('footer_legal') + '</h4><ul>' + LEGAL.docs.map(function (d) { return '<li><a href="#' + d.id + '">' + d.title + '</a></li>'; }).join('') + '</ul></div></div>' +
       '<div class="footer__bottom"><span>© ' + new Date().getFullYear() + ' ' + t('copyright') + '</span>' +
-      '<span>' + s.name + ', ' + (lang === 'en' ? 'Tax ID (INN) ' : 'ИНН ') + s.inn + '</span><span>' + studio() + '</span></div>' + metaNote('meta-note meta-note--footer') + '</div>';
+      '<span>' + s.name + ', ' + (lang === 'en' ? 'Tax ID (INN) ' : 'ИНН ') + s.inn + '</span><span>' + studio() + '</span>' +
+      '<a class="footer__dev" href="https://faevdsgn.space/" target="_blank" rel="noopener">' + t('dev_by') + ' — <span>faevdsgn.space</span></a></div>' + metaNote('meta-note meta-note--footer') + '</div>';
     updateCount();
   }
   function setBurger(open) {

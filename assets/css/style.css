@@ -706,3 +706,8 @@ body.menu-open .header::before { opacity: 0; }
 /* Сноска о Meta (Instagram) */
 .meta-note { margin-top: 20px; font-size: 12px; line-height: 1.5; color: var(--stone); max-width: 760px; }
 .meta-note--footer { margin-top: 16px; color: rgba(243, 244, 245, .45); max-width: none; }
+
+/* Подвал: разработка сайта */
+.footer__dev { color: inherit; transition: color .25s; }
+.footer__dev span { border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+.footer__dev:hover { color: var(--white); text-decoration: none !important; }
