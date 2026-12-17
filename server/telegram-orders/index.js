@@ -52,7 +52,7 @@ async function siteData() {
   if (siteCache.data && Date.now() - siteCache.at < 5 * 60 * 1000) return siteCache.data;
   const base = (process.env.SITE_URL || 'https://irinautkina.ru').replace(/\/$/, '');
   const [products, masterclasses, site] = await Promise.all(['products', 'masterclasses', 'site'].map((f) =>
-    fetch(base + '/content/' + f + '.json?t=' + Date.now()).then((r) => { if (!r.ok) throw new Error('site ' + f + ' ' + r.status); return r.json(); })));
+    netFetch(base + '/content/' + f + '.json?t=' + Date.now()).then((r) => { if (!r.ok) throw new Error('site ' + f + ' ' + r.status); return r.json(); })));
   siteCache = { at: Date.now(), data: { products, masterclasses, site } };
   return siteCache.data;
 }

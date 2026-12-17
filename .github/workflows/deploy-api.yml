@@ -92,7 +92,7 @@ jobs:
             index.js
             package.json
           environment: |
-            SITE_URL=https://irinautkina.ru
+            SITE_URL=https://storage.yandexcloud.net/irinautkina.ru
             ALLOWED_ORIGINS=https://irinautkina.ru,https://www.irinautkina.ru
             TELEGRAM_TOKEN=${{ secrets.TELEGRAM_TOKEN || 'none' }}
             TELEGRAM_CHAT_ID=${{ secrets.TELEGRAM_CHAT_ID || 'none' }}
