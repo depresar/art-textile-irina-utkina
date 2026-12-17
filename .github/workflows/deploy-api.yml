@@ -2,7 +2,7 @@ name: Deploy API (Cloud Function)
 
 # Публикует server/telegram-orders в Yandex Cloud Functions (функция irinautkina-api):
 # заказы и отзывы → Telegram, доставка СДЭК.
-# Секреты репозитория: YC_SA_JSON (авторизованный ключ сервисного аккаунта, JSON),
+# Переменная репозитория: YC_FOLDER_ID (каталог сайта Ирины). Секреты: YC_SA_JSON (авторизованный ключ сервисного аккаунта, JSON),
 # TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, CDEK_ACCOUNT, CDEK_SECURE.
 
 on:
@@ -16,7 +16,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  FOLDER_ID: b1g0fe5q6fvvho1uefss
+  # ID каталога Yandex Cloud для сайта Ирины — переменная репозитория YC_FOLDER_ID
+  # (Settings → Secrets and variables → Actions → Variables)
+  FOLDER_ID: ${{ vars.YC_FOLDER_ID }}
   FUNCTION_NAME: irinautkina-api
 
 jobs:
@@ -30,8 +32,8 @@ jobs:
         env:
           SA_JSON: ${{ secrets.YC_SA_JSON }}
         run: |
-          if [ -z "$SA_JSON" ]; then
-            echo "::notice::Ключ сервисного аккаунта YC_SA_JSON ещё не добавлен — публикация функции пропущена."
+          if [ -z "$SA_JSON" ] || [ -z "$FOLDER_ID" ]; then
+            echo "::notice::Не заданы YC_SA_JSON или YC_FOLDER_ID — публикация функции пропущена."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
