@@ -1,0 +1,107 @@
+name: Deploy API (Cloud Function)
+
+# Публикует server/telegram-orders в Yandex Cloud Functions (функция irinautkina-api):
+# заказы и отзывы → Telegram, доставка СДЭК.
+# Секреты репозитория: YC_SA_JSON (авторизованный ключ сервисного аккаунта, JSON),
+# TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, CDEK_ACCOUNT, CDEK_SECURE.
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/telegram-orders/**', '.github/workflows/deploy-api.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: true
+
+env:
+  FOLDER_ID: b1g0fe5q6fvvho1uefss
+  FUNCTION_NAME: irinautkina-api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        id: check
+        env:
+          SA_JSON: ${{ secrets.YC_SA_JSON }}
+        run: |
+          if [ -z "$SA_JSON" ]; then
+            echo "::notice::Ключ сервисного аккаунта YC_SA_JSON ещё не добавлен — публикация функции пропущена."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Get Yandex IAM token
+        id: iam
+        if: steps.check.outputs.ready == 'true'
+        env:
+          SA_JSON: ${{ secrets.YC_SA_JSON }}
+        run: |
+          pip install -q pyjwt cryptography
+          python3 - <<'PY'
+          import json, os, re, time, urllib.request, jwt
+          raw = os.environ["SA_JSON"]
+          for a, b in {"\u2014": "--", "\u2013": "-", "\u201c": '"', "\u201d": '"', "\u00a0": " "}.items():
+              raw = raw.replace(a, b)
+          k = json.loads(raw)
+          pem = k["private_key"]
+          pem = pem[pem.index("-----BEGIN"):] if "-----BEGIN" in pem else pem
+          pem = re.sub(r"-{2,}BEGIN PRIVATE KEY-{2,}", "-----BEGIN PRIVATE KEY-----", pem)
+          pem = re.sub(r"-{2,}END PRIVATE KEY-{2,}", "-----END PRIVATE KEY-----", pem)
+          now = int(time.time())
+          token = jwt.encode({"aud": "https://iam.api.cloud.yandex.net/iam/v1/tokens", "iss": k["service_account_id"], "iat": now, "exp": now + 3600},
+                             pem, algorithm="PS256", headers={"kid": k["id"]})
+          req = urllib.request.Request("https://iam.api.cloud.yandex.net/iam/v1/tokens", data=json.dumps({"jwt": token}).encode(), headers={"Content-Type": "application/json"})
+          iam = json.load(urllib.request.urlopen(req))["iamToken"]
+          print(f"::add-mask::{iam}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"token={iam}\n")
+          PY
+
+      - name: Deploy function
+        id: fn
+        if: steps.check.outputs.ready == 'true'
+        uses: yc-actions/yc-sls-function@v5
+        with:
+          yc-iam-token: ${{ steps.iam.outputs.token }}
+          folder-id: ${{ env.FOLDER_ID }}
+          function-name: ${{ env.FUNCTION_NAME }}
+          runtime: nodejs22
+          entrypoint: index.handler
+          memory: 256Mb
+          execution-timeout: '30'
+          source-root: server/telegram-orders
+          include: |
+            index.js
+            package.json
+          environment: |
+            SITE_URL=https://irinautkina.ru
+            ALLOWED_ORIGINS=https://irinautkina.ru,https://www.irinautkina.ru
+            TELEGRAM_TOKEN=${{ secrets.TELEGRAM_TOKEN }}
+            TELEGRAM_CHAT_ID=${{ secrets.TELEGRAM_CHAT_ID }}
+            CDEK_ACCOUNT=${{ secrets.CDEK_ACCOUNT }}
+            CDEK_SECURE=${{ secrets.CDEK_SECURE }}
+
+      - name: Make function public and print its address
+        if: steps.check.outputs.ready == 'true'
+        env:
+          IAM: ${{ steps.iam.outputs.token }}
+        run: |
+          ID=$(curl -s -H "Authorization: Bearer $IAM" \
+            "https://serverless-functions.api.cloud.yandex.net/functions/v1/functions?folderId=$FOLDER_ID&filter=name%3D%22$FUNCTION_NAME%22" \
+            | python3 -c "import json,sys;f=json.load(sys.stdin).get('functions',[]);print(f[0]['id'] if f else '')")
+          if [ -z "$ID" ]; then echo "::error::Функция не найдена"; exit 1; fi
+          curl -s -X POST -H "Authorization: Bearer $IAM" -H "Content-Type: application/json" \
+            "https://serverless-functions.api.cloud.yandex.net/functions/v1/functions/$ID:updateAccessBindings" \
+            -d '{"accessBindingDeltas":[{"action":"ADD","accessBinding":{"roleId":"functions.functionInvoker","subject":{"id":"allUsers","type":"system"}}}]}' > /dev/null || true
+          sleep 5
+          echo "Адрес функции (вставить в админке → Настройки → Технические настройки):"
+          echo "https://functions.yandexcloud.net/$ID"
+          echo "::notice::Адрес функции: https://functions.yandexcloud.net/$ID"
+          echo "== проверка СДЭК (подсказка городов)"; curl -s -H "Origin: https://irinautkina.ru" "https://functions.yandexcloud.net/$ID?action=cities&q=%D0%9F%D0%B5%D0%BD%D0%B7" | head -c 400; echo
