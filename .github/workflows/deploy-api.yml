@@ -18,7 +18,7 @@ concurrency:
 env:
   # ID каталога Yandex Cloud для сайта Ирины — переменная репозитория YC_FOLDER_ID
   # (Settings → Secrets and variables → Actions → Variables)
-  FOLDER_ID: ${{ vars.YC_FOLDER_ID }}
+  FOLDER_ID: ${{ vars.YC_FOLDER_ID || 'b1gjru8umbn2j8fc8t90' }}
   FUNCTION_NAME: irinautkina-api
 
 jobs:
