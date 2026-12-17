@@ -21,6 +21,9 @@
 
 const MAX = { name: 80, contact: 120, city: 120, msg: 1500, text: 2000, items: 30 };
 
+/* незаданная переменная окружения приходит как 'none' (пустые значения Яндекс не принимает) */
+const env = (k) => { const v = process.env[k]; return v && v !== 'none' ? v : ''; };
+
 function clip(v, n) { return String(v == null ? '' : v).trim().slice(0, n); }
 function esc(s) { return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
 function rub(n) { return Number(n || 0).toLocaleString('ru-RU') + ' ₽'; }
@@ -97,8 +100,8 @@ const CDEK_BASE = () => (process.env.CDEK_TEST === '1' ? 'https://api.edu.cdek.r
 let cdekToken = { value: '', until: 0 };
 async function cdekAuth() {
   if (cdekToken.value && Date.now() < cdekToken.until) return cdekToken.value;
-  if (!process.env.CDEK_ACCOUNT || !process.env.CDEK_SECURE) throw Object.assign(new Error('cdek not configured'), { code: 'cdek_not_configured' });
-  const body = new URLSearchParams({ grant_type: 'client_credentials', client_id: process.env.CDEK_ACCOUNT, client_secret: process.env.CDEK_SECURE });
+  if (!env('CDEK_ACCOUNT') || !env('CDEK_SECURE')) throw Object.assign(new Error('cdek not configured'), { code: 'cdek_not_configured' });
+  const body = new URLSearchParams({ grant_type: 'client_credentials', client_id: env('CDEK_ACCOUNT'), client_secret: env('CDEK_SECURE') });
   const r = await fetch(CDEK_BASE() + '/v2/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
   const j = await r.json();
   if (!r.ok || !j.access_token) throw Object.assign(new Error('cdek auth ' + r.status), { code: 'cdek_auth' });
@@ -218,8 +221,8 @@ async function prepareOrder(data) {
 }
 
 async function sendTelegram(text) {
-  const token = process.env.TELEGRAM_TOKEN;
-  const chats = (process.env.TELEGRAM_CHAT_ID || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const token = env('TELEGRAM_TOKEN');
+  const chats = env('TELEGRAM_CHAT_ID').split(',').map((s) => s.trim()).filter(Boolean);
   if (!token || chats.length === 0) throw Object.assign(new Error('tg not configured'), { code: 'not_configured' });
   for (const chat of chats) {
     const r = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {

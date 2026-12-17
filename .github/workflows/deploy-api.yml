@@ -94,10 +94,10 @@ jobs:
           environment: |
             SITE_URL=https://irinautkina.ru
             ALLOWED_ORIGINS=https://irinautkina.ru,https://www.irinautkina.ru
-            TELEGRAM_TOKEN=${{ secrets.TELEGRAM_TOKEN }}
-            TELEGRAM_CHAT_ID=${{ secrets.TELEGRAM_CHAT_ID }}
-            CDEK_ACCOUNT=${{ secrets.CDEK_ACCOUNT }}
-            CDEK_SECURE=${{ secrets.CDEK_SECURE }}
+            TELEGRAM_TOKEN=${{ secrets.TELEGRAM_TOKEN || 'none' }}
+            TELEGRAM_CHAT_ID=${{ secrets.TELEGRAM_CHAT_ID || 'none' }}
+            CDEK_ACCOUNT=${{ secrets.CDEK_ACCOUNT || 'none' }}
+            CDEK_SECURE=${{ secrets.CDEK_SECURE || 'none' }}
 
       - name: Make function public and print its address
         if: steps.check.outputs.ready == 'true'
