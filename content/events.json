@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "title": "Шерстяной базар",
+      "title_en": "Wool Bazaar",
+      "date_start": "2026-12-19",
+      "date_end": "2026-12-20",
+      "time": "",
+      "city": "Москва",
+      "place": "Даниловский ивент холл",
+      "address": "Дубининская ул., 71",
+      "metro": "",
+      "note": "Ярмарка изделий из шерсти и текстиля ручной работы.",
+      "note_en": "A fair of handmade wool and textile pieces.",
+      "url": "",
+      "image": "assets/img/events/sherstyanoy-bazar.jpg"
+    },
+    {
+      "title": "Artflection",
+      "title_en": "Artflection",
+      "date_start": "2026-12-26",
+      "date_end": "2026-12-27",
+      "time": "11:00–20:00",
+      "city": "Москва",
+      "place": "Amber Plaza",
+      "address": "ул. Краснопролетарская, 36",
+      "metro": "Новослободская",
+      "note": "Новогодний фестиваль редких вещей и авторских подарков ручной работы.",
+      "note_en": "New Year festival of rare things and handmade gifts.",
+      "url": "",
+      "image": "assets/img/events/artflection.jpg"
+    }
+  ]
+}

@@ -396,7 +396,7 @@ window.startApp = function () {
           '<div class="mk-card__actions"><a class="link" href="#mk-' + m.id + '">' + t('more') + '</a></div></div></article>';
       }).join('') + '</div></div></section>' +
 
-      aboutBlock() + reviewsBlock();
+      aboutBlock() + eventsBlock() + reviewsBlock();
   }
 
   /* ---------- Отзывы ---------- */
@@ -447,6 +447,41 @@ window.startApp = function () {
       '<input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<button class="btn" type="submit">' + t('rf_send') + '</button>' +
       (S.settings.ordersEndpoint ? '' : '<p class="note">' + t('rf_demo') + '</p>') + '</form></section></div><div style="height:var(--section)"></div>';
+  }
+
+  /* ---------- Ярмарки и фестивали: показываются только предстоящие ---------- */
+  function evDate(e) {
+    var a = new Date(e.date_start + 'T12:00:00'), b = new Date((e.date_end || e.date_start) + 'T12:00:00'), M = t('months');
+    if (isNaN(a)) return '';
+    if (isNaN(b)) b = a;
+    var sameM = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear(), sameD = sameM && a.getDate() === b.getDate();
+    if (lang === 'en') return sameD ? M[a.getMonth()] + ' ' + a.getDate() : sameM ? M[a.getMonth()] + ' ' + a.getDate() + '–' + b.getDate() : M[a.getMonth()] + ' ' + a.getDate() + ' – ' + M[b.getMonth()] + ' ' + b.getDate();
+    return sameD ? a.getDate() + ' ' + M[a.getMonth()] : sameM ? a.getDate() + '–' + b.getDate() + ' ' + M[a.getMonth()] : a.getDate() + ' ' + M[a.getMonth()] + ' – ' + b.getDate() + ' ' + M[b.getMonth()];
+  }
+  function upcomingEvents() {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    return (window.EVENTS || []).map(function (e, i) { return { e: e, i: i }; }).filter(function (x) {
+      var end = new Date((x.e.date_end || x.e.date_start) + 'T23:59:59'); return x.e.title && !isNaN(end) && end >= today;
+    }).sort(function (a, b) { return String(a.e.date_start) < String(b.e.date_start) ? -1 : 1; });
+  }
+  function eventsBlock() {
+    var list = upcomingEvents(); if (!list.length) return '';
+    return '<section class="section section--sky" id="events"><div class="wrap">' +
+      '<div class="section-head"><div><span class="label">' + t('events_label') + '</span><h2>' + t('events_h') + '</h2></div><p class="muted" style="max-width:440px">' + t('events_p') + '</p></div>' +
+      '<div class="events">' + list.map(function (x) {
+        var e = x.e, title = lang === 'en' && e.title_en ? e.title_en : e.title, note = lang === 'en' && e.note_en ? e.note_en : e.note;
+        var where = [e.city, e.address].filter(Boolean).join(', ');
+        return '<article class="event" data-event="' + x.i + '">' +
+          (e.image ? '<img class="event__img" src="' + esc(e.image) + '" alt="' + esc(title) + '" data-zoom loading="lazy">' : '') +
+          '<div class="event__body"><p class="event__date">' + evDate(e) + '</p><h3>' + esc(title) + '</h3>' +
+          (note ? '<p class="muted">' + esc(note) + '</p>' : '') +
+          '<dl class="event__meta">' +
+          (e.place ? '<div><dt>' + t('events_place') + '</dt><dd>' + esc(e.place) + '</dd></div>' : '') +
+          (where ? '<div><dt>' + t('events_addr') + '</dt><dd>' + esc(where) + (e.metro ? ' · ' + t('events_metro') + ' ' + esc(e.metro) : '') + '</dd></div>' : '') +
+          (e.time ? '<div><dt>' + t('events_time') + '</dt><dd>' + esc(e.time) + '</dd></div>' : '') + '</dl>' +
+          '<div class="event__links"><a class="link" href="https://yandex.ru/maps/?text=' + encodeURIComponent([where, e.place].filter(Boolean).join(', ')) + '" target="_blank" rel="noopener">' + t('events_map') + '</a>' +
+          (e.url ? '<a class="link" href="' + esc(e.url) + '" target="_blank" rel="noopener">' + t('events_more') + '</a>' : '') + '</div></div></article>';
+      }).join('') + '</div></div></section>';
   }
 
   function processBlock() {
@@ -674,9 +709,9 @@ window.startApp = function () {
     else if (h === 'reviews-form') { html = reviewsPage(); active = 'reviews'; anchor = 'leave-review'; title = t('reviews_label'); }
     else if (h === 'contacts') { html = contacts(); title = t('nav_contacts'); }
     else if (LEGAL_IDS.indexOf(h) !== -1) { html = legalPage(h); title = LEGAL.docs[LEGAL_IDS.indexOf(h)].title; }
-    else if (h === 'process' || h === 'about') { html = home(); active = ''; anchor = h; }
+    else if (h === 'process' || h === 'about' || h === 'events') { html = home(); active = ''; anchor = h; }
     else html = notFound();
-    document.body.classList.toggle('is-home', h === '' || h === 'process' || h === 'about');
+    document.body.classList.toggle('is-home', h === '' || h === 'process' || h === 'about' || h === 'events');
     app.innerHTML = '<div class="view">' + html + '</div>';
     if (anchor && document.getElementById(anchor)) {
       var top = document.getElementById(anchor).getBoundingClientRect().top + window.scrollY - (h.indexOf('mk-') === 0 || h === 'reviews-form' ? 100 : 0);
@@ -713,7 +748,7 @@ window.startApp = function () {
       '<div class="wrap"><div class="footer__top"><div class="footer__brand">' + LOGO() +
       '<p>' + t('footer_about') + '</p></div>' +
       '<div><h4 class="label">' + t('footer_catalog') + '</h4><ul>' + cats().map(function (c) { return '<li><a href="#catalog-' + c.id + '">' + catShort(c) + '</a></li>'; }).join('') + '</ul></div>' +
-      '<div><h4 class="label">' + t('footer_studio') + '</h4><ul><li><a href="#masterclasses">' + t('nav_mk') + '</a></li><li><a href="#reviews">' + t('reviews_label') + '</a></li><li><a href="#portfolio">' + t('nav_portfolio') + '</a></li><li><a href="#about">' + t('nav_about') + '</a></li><li><a href="#process">' + t('nav_process') + '</a></li><li><a href="#contacts">' + t('nav_contacts') + '</a></li></ul>' +
+      '<div><h4 class="label">' + t('footer_studio') + '</h4><ul><li><a href="#masterclasses">' + t('nav_mk') + '</a></li><li><a href="#reviews">' + t('reviews_label') + '</a></li><li><a href="#portfolio">' + t('nav_portfolio') + '</a></li><li><a href="#about">' + t('nav_about') + '</a></li><li><a href="#process">' + t('nav_process') + '</a></li>' + (upcomingEvents().length ? '<li><a href="#events">' + t('nav_events') + '</a></li>' : '') + '<li><a href="#contacts">' + t('nav_contacts') + '</a></li></ul>' +
       '<h4 class="label" style="margin-top:32px">' + t('footer_social') + '</h4><ul>' + S.brand.socials.map(function (x) { return '<li><a href="' + x.url + '" target="_blank" rel="noopener">' + socialName(x) + '</a></li>'; }).join('') + '</ul></div>' +
       '<div><h4 class="label">' + t('footer_legal') + '</h4><ul>' + LEGAL.docs.map(function (d) { return '<li><a href="#' + d.id + '">' + d.title + '</a></li>'; }).join('') + '</ul></div></div>' +
       '<div class="footer__bottom"><span>© ' + new Date().getFullYear() + ' ' + t('copyright') + '</span>' +

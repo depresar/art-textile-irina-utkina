@@ -12,7 +12,7 @@
 const REPO = 'depresar/art-textile-irina-utkina';
 const BRANCH = 'main';
 const API = 'https://api.github.com/repos/' + REPO;
-const FILES = ['site', 'texts', 'categories', 'products', 'masterclasses', 'dyes', 'reviews', 'seller'];
+const FILES = ['site', 'texts', 'categories', 'products', 'masterclasses', 'dyes', 'reviews', 'seller', 'events'];
 const IMG_MAX = 1600;      // максимальная сторона фото после сжатия
 const IMG_QUALITY = 0.84;
 
@@ -121,7 +121,7 @@ async function start() {
   $('#login').hidden = true; $('#app').hidden = false;
   setStatus('Загрузка…');
   try {
-    const res = await Promise.all(FILES.map(readJSON));
+    const res = await Promise.all(FILES.map((f) => readJSON(f).catch((e) => (f === 'events' && e.status === 404 ? { items: [] } : Promise.reject(e)))));
     FILES.forEach((f, i) => { base[f] = res[i]; });
   } catch (e) {
     setStatus('Не удалось загрузить данные сайта'); toast('Ошибка загрузки: ' + e.message, 8000); return;
@@ -268,6 +268,7 @@ function setupFrame() {
       : t.closest('.cat') ? 'Редактировать раздел'
       : t.closest('.mk-card, article.mk[id^="mk-"]:not(#mk-offline)') ? 'Редактировать мастер-класс'
       : t.closest('figure[data-review]') ? 'Редактировать отзыв'
+      : t.closest('article.event[data-event]') ? 'Редактировать событие'
       : t.closest('.footer, .contact') ? 'Контакты и реквизиты — во вкладке «Настройки»' : '';
     if (label) showTip(e, label); else if (tip) tip.hidden = true;
   });
@@ -291,6 +292,8 @@ function setupFrame() {
       const a = mk.closest('.mk-card') ? mk.closest('.mk-card').querySelector('a[href^="#mk-"]') : null;
       return openMk(a ? a.getAttribute('href').replace('#mk-', '') : mk.closest('article.mk').id.replace('mk-', ''));
     }
+    const evc = t.closest('article.event[data-event]');
+    if (evc && !t.closest('a')) { e.preventDefault(); e.stopPropagation(); return openEvent(+evc.dataset.event); }
     const rv = t.closest('figure[data-review]');
     if (rv && !t.closest('[data-review-more]')) { e.preventDefault(); e.stopPropagation(); return openReview(+rv.dataset.review); }
     if (t.closest('.footer, .contact')) { e.preventDefault(); e.stopPropagation(); return openTab('settings'); }
@@ -636,6 +639,49 @@ function openReview(i) {
 }
 
 /* =========================================================
+   Ярмарки и фестивали
+   ========================================================= */
+const evs = () => (draft.events = draft.events || { items: [] }).items;
+const MONTHS_RU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+function evDateRu(e) {
+  const a = new Date(e.date_start + 'T12:00:00'), b = new Date((e.date_end || e.date_start) + 'T12:00:00');
+  if (isNaN(a)) return 'дата не указана';
+  const B = isNaN(b) ? a : b;
+  return a.getMonth() === B.getMonth() ? (a.getDate() === B.getDate() ? a.getDate() + ' ' + MONTHS_RU[a.getMonth()] : a.getDate() + '–' + B.getDate() + ' ' + MONTHS_RU[a.getMonth()])
+    : a.getDate() + ' ' + MONTHS_RU[a.getMonth()] + ' – ' + B.getDate() + ' ' + MONTHS_RU[B.getMonth()];
+}
+function isPast(e) { const end = new Date((e.date_end || e.date_start) + 'T23:59:59'); return !isNaN(end) && end < new Date(); }
+function renderEvents() {
+  $('#e-list').innerHTML = evs().map((e, i) => `<div class="rcard" draggable="true" data-i="${i}"><p>${esc(evDateRu(e))} · ${esc(e.title || 'Без названия')}</p>
+    <span>${esc([e.city, e.place].filter(Boolean).join(', '))}${isPast(e) ? ' · прошло, на сайте не показывается' : ''}</span></div>`).join('') || '<p class="hint">Событий пока нет.</p>';
+}
+$('#e-list').addEventListener('click', (e) => { const c = e.target.closest('.rcard'); if (c) openEvent(+c.dataset.i); });
+dragSort($('#e-list'), '.rcard', () => evs());
+$('#e-add').addEventListener('click', () => {
+  evs().unshift({ title: 'Новое событие', title_en: '', date_start: '', date_end: '', time: '', city: 'Москва', place: '', address: '', metro: '', note: '', note_en: '', url: '', image: '' });
+  changed(); openEvent(0);
+});
+function openEvent(i) {
+  const e = evs()[i]; if (!e) return;
+  openModal(e.title || 'Событие', `
+    <div class="row"><div class="field"><span>Афиша — нажмите, чтобы заменить (необязательно)</span><img class="cover" src="${src(e.image)}" alt=""></div>
+      <div style="display:grid;gap:12px;align-content:start">${fld('Название', 'title', e.title)}
+      <div class="row">${fld('Начало', 'date_start', e.date_start, 'date')}${fld('Окончание', 'date_end', e.date_end, 'date')}</div>
+      ${fld('Время работы', 'time', e.time || '', 'text', 'placeholder="11:00–20:00"')}</div></div>
+    <div class="row">${fld('Город', 'city', e.city || '')}${fld('Площадка', 'place', e.place || '')}</div>
+    <div class="row">${fld('Адрес', 'address', e.address || '')}${fld('Метро', 'metro', e.metro || '')}</div>
+    ${fld('Коротко о событии', 'note', e.note || '', 'textarea', 'rows="2"')}
+    ${fld('Ссылка на страницу события (необязательно)', 'url', e.url || '', 'text', 'placeholder="https://"')}
+    <details class="en"><summary>Английская версия (необязательно)</summary>
+      ${fld('Название (EN)', 'title_en', e.title_en || '')}${fld('Коротко (EN)', 'note_en', e.note_en || '', 'textarea', 'rows="2"')}
+    </details>`,
+    '<button class="btn btn--danger" id="m-del">Удалить событие</button><span class="spacer"></span><button class="btn btn--dark" id="m-ok">Готово</button>');
+  const body = $('#m-body'); bindFields(body, e); coverEditor(body, () => e.image, (v) => (e.image = v));
+  $('#m-ok').onclick = closeModal;
+  $('#m-del').onclick = () => { if (!window.confirm('Удалить событие «' + e.title + '»?')) return; evs().splice(evs().indexOf(e), 1); closeModal(); };
+}
+
+/* =========================================================
    Тексты
    ========================================================= */
 const TEXTS = [
@@ -738,7 +784,7 @@ function dragSort(box, sel, getArr) {
 }
 
 /* ---------- Отрисовка вкладок ---------- */
-function renderLists() { renderProducts(); renderCategories(); renderMk(); renderReviews(); }
+function renderLists() { renderProducts(); renderCategories(); renderMk(); renderReviews(); renderEvents(); }
 function renderAll() { renderLists(); renderTexts(); renderSettings(); }
 
 /* =========================================================

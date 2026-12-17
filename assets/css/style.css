@@ -731,3 +731,18 @@ body.menu-open .header::before { opacity: 0; }
 .pick2 span { display: block; text-align: center; border: 1px solid var(--line); padding: 11px 8px; font-family: var(--label); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s; }
 .pick2 input:checked + span { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .pick2 input:focus-visible + span { outline: 1px solid var(--ink); outline-offset: 3px; }
+
+/* ---------- Ярмарки и фестивали ---------- */
+.events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); }
+.event { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: clamp(18px, 2.4vw, 32px); background: var(--white); padding: clamp(18px, 2.2vw, 30px); align-items: start; }
+.event__img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; cursor: zoom-in; background: var(--line); }
+.event__body { display: grid; gap: 12px; min-width: 0; }
+.event__date { font-family: var(--display); font-size: clamp(32px, 3.2vw, 46px); line-height: 1; color: var(--madder); }
+.event h3 { font-size: clamp(26px, 2.4vw, 32px); }
+.event__meta { margin: 0; display: grid; border-top: 1px solid var(--line); }
+.event__meta div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding-block: 9px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.event__meta dt { color: var(--stone); }
+.event__meta dd { margin: 0; overflow-wrap: anywhere; }
+.event__links { display: flex; gap: 12px 24px; flex-wrap: wrap; padding-top: 4px; }
+@media (max-width: 1100px) { .events { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .event { grid-template-columns: 1fr; } .event__img { max-width: 260px; } }

@@ -99,6 +99,7 @@
       return { type: r.type === 'course' ? 'course' : 'item', name: str(r.name).trim() || null, topic: r.topic, topic_en: r.topic_en, text: r.text };
     });
     window.LEGAL = window.buildLegal(c.seller || {});
+    window.EVENTS = list((c.events || {}).items);
   }
 
   /* Внутри админки сайт берёт черновик у неё, а не с сервера */
@@ -112,8 +113,8 @@
     return;
   }
 
-  Promise.all(FILES.map(get)).then(function (res) {
-    var c = {}; FILES.forEach(function (f, i) { c[f] = res[i]; });
+  Promise.all(FILES.map(get).concat([get('events').catch(function () { return { items: [] }; })])).then(function (res) {
+    var c = {}; FILES.forEach(function (f, i) { c[f] = res[i]; }); c.events = res[FILES.length];
     build(c);
     window.startApp();
   }).catch(function (e) {

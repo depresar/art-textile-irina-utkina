@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Manrope:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="admin.css?v=202612171927">
+<link rel="stylesheet" href="admin.css?v=202612172313">
 </head>
 <body>
 
@@ -35,6 +35,7 @@
       <button class="tab" data-tab="categories">Разделы</button>
       <button class="tab" data-tab="mk">Мастер-классы</button>
       <button class="tab" data-tab="reviews">Отзывы</button>
+      <button class="tab" data-tab="events">Ярмарки</button>
       <button class="tab" data-tab="texts">Тексты</button>
       <button class="tab" data-tab="settings">Настройки</button>
     </nav>
@@ -105,6 +106,13 @@
     <div class="rlist" id="r-list"></div>
   </main>
 
+  <!-- Ярмарки и фестивали -->
+  <main class="pane" data-pane="events" hidden>
+    <div class="pane__head"><h2>Ярмарки и фестивали</h2><button class="btn btn--dark" id="e-add">+ Добавить событие</button></div>
+    <p class="hint">На сайте показываются только предстоящие события — прошедшие скрываются сами. Если впереди ничего нет, блок на главной не показывается.</p>
+    <div class="rlist" id="e-list"></div>
+  </main>
+
   <!-- Тексты -->
   <main class="pane" data-pane="texts" hidden>
     <div class="pane__head"><h2>Все тексты сайта</h2>
@@ -131,6 +139,6 @@
 </div>
 
 <div class="toast" id="toast" hidden></div>
-<script src="admin.js?v=202612171927"></script>
+<script src="admin.js?v=202612172313"></script>
 </body>
 </html>
