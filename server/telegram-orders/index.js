@@ -111,13 +111,20 @@ function packages(d, items) {
 /* =========================================================
    СДЭК API v2
    ========================================================= */
+/* Сетевой запрос с повтором при обрыве соединения (бывает в облачной функции при повторном использовании соединения) */
+async function netFetch(url, opts, tries = 3) {
+  for (let i = 0; ; i++) {
+    try { return await fetch(url, opts); }
+    catch (e) { if (i >= tries - 1) throw e; await new Promise((r) => setTimeout(r, 300 * (i + 1))); }
+  }
+}
 const CDEK_BASE = () => (process.env.CDEK_TEST === '1' ? 'https://api.edu.cdek.ru' : 'https://api.cdek.ru');
 let cdekToken = { value: '', until: 0 };
 async function cdekAuth() {
   if (cdekToken.value && Date.now() < cdekToken.until) return cdekToken.value;
   if (!env('CDEK_ACCOUNT') || !env('CDEK_SECURE')) throw Object.assign(new Error('cdek not configured'), { code: 'cdek_not_configured' });
   const body = new URLSearchParams({ grant_type: 'client_credentials', client_id: env('CDEK_ACCOUNT'), client_secret: env('CDEK_SECURE') });
-  const r = await fetch(CDEK_BASE() + '/v2/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+  const r = await netFetch(CDEK_BASE() + '/v2/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
   const j = await r.json();
   if (!r.ok || !j.access_token) throw Object.assign(new Error('cdek auth ' + r.status), { code: 'cdek_auth' });
   cdekToken = { value: j.access_token, until: Date.now() + (Number(j.expires_in || 3600) - 60) * 1000 };
@@ -125,7 +132,7 @@ async function cdekAuth() {
 }
 async function cdek(path, opts = {}) {
   const t = await cdekAuth();
-  const r = await fetch(CDEK_BASE() + path, {
+  const r = await netFetch(CDEK_BASE() + path, {
     method: opts.method || 'GET', body: opts.body ? JSON.stringify(opts.body) : undefined,
     headers: { Authorization: 'Bearer ' + t, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
   });
