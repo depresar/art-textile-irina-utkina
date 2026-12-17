@@ -49,6 +49,10 @@ jobs:
           python3 - <<'PY'
           import json, os, re, time, urllib.request, jwt
           raw = os.environ["SA_JSON"]
+          # ключ могли вставить с номерами строк или лишним текстом вокруг — берём только сам JSON
+          raw = re.sub(r"(?m)^\s*\d+\t", "", raw)
+          if "{" in raw and "}" in raw:
+              raw = raw[raw.index("{"):raw.rindex("}") + 1]
           for a, b in {"\u2014": "--", "\u2013": "-", "\u201c": '"', "\u201d": '"', "\u00a0": " "}.items():
               raw = raw.replace(a, b)
           k = json.loads(raw)

@@ -43,7 +43,10 @@ jobs:
           set -e
           if ! aws s3api head-bucket --bucket "$BUCKET" --endpoint-url "$ENDPOINT" 2>/dev/null; then
             echo "Создаём бакет $BUCKET"
-            aws s3api create-bucket --bucket "$BUCKET" --acl public-read --endpoint-url "$ENDPOINT"
+            if ! aws s3api create-bucket --bucket "$BUCKET" --acl public-read --endpoint-url "$ENDPOINT"; then
+              echo "::error::Не удалось создать бакет $BUCKET. Добавьте сервисному аккаунту deployer роль storage.admin в каталоге irinautkina (или создайте бакет вручную: публичный доступ на чтение объектов) и перезапустите."
+              exit 1
+            fi
           fi
           aws s3 website "s3://$BUCKET" --index-document index.html --error-document index.html --endpoint-url "$ENDPOINT"
           if ! aws s3api head-bucket --bucket "$WWW_BUCKET" --endpoint-url "$ENDPOINT" 2>/dev/null; then
