@@ -130,7 +130,7 @@ async function cdek(path, opts = {}) {
     headers: { Authorization: 'Bearer ' + t, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) { console.error('cdek', path, r.status, JSON.stringify(j).slice(0, 500)); throw Object.assign(new Error('cdek ' + r.status), { code: 'cdek' }); }
+  if (!r.ok) { console.error('cdek', path, r.status, JSON.stringify(j).slice(0, 500)); throw Object.assign(new Error('cdek ' + r.status + ' ' + JSON.stringify((j.errors || j.requests || j)).slice(0, 160)), { code: 'cdek' }); }
   return j;
 }
 async function cdekCities(q) {
@@ -307,7 +307,7 @@ module.exports.handler = async function (event) {
   } catch (e) {
     console.error('handler', e.code || '', e.message);
     const code = e.code || 'server';
-    return reply(code === 'no_items' || code === 'no_delivery' || code === 'no_address' ? 400 : 502, cors.headers, { ok: false, error: code });
+    return reply(code === 'no_items' || code === 'no_delivery' || code === 'no_address' ? 400 : 502, cors.headers, { ok: false, error: code, detail: String(e.message || '').slice(0, 200) });
   }
 };
 
