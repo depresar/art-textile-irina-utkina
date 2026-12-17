@@ -116,3 +116,8 @@ jobs:
           echo "https://functions.yandexcloud.net/$ID"
           echo "::notice::Адрес функции: https://functions.yandexcloud.net/$ID"
           echo "== проверка СДЭК (подсказка городов)"; curl -s -H "Origin: https://irinautkina.ru" "https://functions.yandexcloud.net/$ID?action=cities&q=%D0%9F%D0%B5%D0%BD%D0%B7" | head -c 400; echo
+          echo "== проверка СДЭК (пункты выдачи в Пензе)"; curl -s -H "Origin: https://irinautkina.ru" "https://functions.yandexcloud.net/$ID?action=points&city=504" | head -c 400; echo
+          echo "== проверка СДЭК (доставка платка и топа в Пензу)"; curl -s -X POST -H "Origin: https://irinautkina.ru" -H "Content-Type: application/json" \
+            "https://functions.yandexcloud.net/$ID?action=calc" -d '{"city_code":504,"keys":["p:1","p:7"]}'; echo
+          echo "== проверка СДЭК (доставка в Москву)"; curl -s -X POST -H "Origin: https://irinautkina.ru" -H "Content-Type: application/json" \
+            "https://functions.yandexcloud.net/$ID?action=calc" -d '{"city_code":44,"keys":["p:1"]}'; echo
