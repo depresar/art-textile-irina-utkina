@@ -53,6 +53,8 @@ jobs:
           raw = re.sub(r"(?m)^\s*\d+\t", "", raw)
           if "{" in raw and "}" in raw:
               raw = raw[raw.index("{"):raw.rindex("}") + 1]
+          shape = re.sub(r"[A-Za-z0-9]", "x", raw[:60]).replace("\n", "⏎").replace("\t", "⇥")
+          print("Длина ключа:", len(raw), "| начало (буквы/цифры скрыты):", shape)
           for a, b in {"\u2014": "--", "\u2013": "-", "\u201c": '"', "\u201d": '"', "\u00a0": " "}.items():
               raw = raw.replace(a, b)
           k = json.loads(raw)
