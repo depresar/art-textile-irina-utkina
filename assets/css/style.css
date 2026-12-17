@@ -711,3 +711,15 @@ body.menu-open .header::before { opacity: 0; }
 .footer__dev { color: inherit; transition: color .25s; }
 .footer__dev span { border-bottom: 1px solid currentColor; padding-bottom: 1px; }
 .footer__dev:hover { color: var(--white); text-decoration: none !important; }
+
+/* ---------- Доставка СДЭК в корзине ---------- */
+.ship { border: 1px solid var(--line); padding: 16px; margin: 0; display: grid; gap: 12px; min-width: 0; }
+.ship legend { padding: 0 6px; }
+.ship__city { position: relative; }
+.ship select { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); padding: 12px 14px; border-radius: 0; width: 100%; }
+.suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; background: var(--white); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(20, 17, 24, .12); max-height: 240px; overflow-y: auto; display: grid; }
+.suggest button, .suggest span { text-align: left; padding: 10px 14px; font-size: 14px; }
+.suggest button:hover, .suggest button:focus-visible { background: var(--sky); }
+.suggest span { color: var(--stone); }
+.ship__state { color: var(--ink); font-size: 13px; }
+.totals { display: grid; gap: 8px; }

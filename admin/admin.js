@@ -357,6 +357,7 @@ function bindFields(root, obj) {
       let v = el.type === 'checkbox' ? el.checked : el.value;
       if (kind === 'lines') v = lines(v);
       if (kind === 'num') v = el.value === '' ? 0 : Number(el.value);
+      if (kind === 'num0') v = el.value === '' ? null : Number(el.value);
       if (kind === 'not') v = !el.checked;
       setPath(obj, key, v);
       updateDirty();
@@ -425,6 +426,8 @@ function editTextPopup(path) {
    ========================================================= */
 let pFilter = 'all', pSearch = '';
 const cats = () => draft.categories.items;
+const shipCfg = () => (draft.site.settings.shipping = draft.site.settings.shipping || { box: {}, weights: {} });
+const shipW = (k) => ((shipCfg().weights || {})[k] || (k === 'default' ? 100 : 150)) + ' г';
 const catName = (id) => { const c = cats().find((x) => String(x.id) === String(id)); return c ? c.title + (c.noSize ? '' : ' ' + c.size) : '—'; };
 
 function renderProducts() {
@@ -461,6 +464,7 @@ function openProduct(id) {
     ${fld('Название', 'name', p.name)}
     <div class="row"><label class="field"><span>Раздел</span><select data-k="category">${opts}</select></label>${fld('Цена, ₽', 'price:num', p.price, 'number', 'min="0" step="100"')}</div>
     <div class="row">${fld('Тип изделия', 'kind', p.kind)}${fld('Размер (если отличается от раздела)', 'size', p.size || '')}</div>
+    ${fld('Вес для доставки, г (пусто — по умолчанию: платок ' + shipW('default') + ', топ ' + shipW('top') + ', палантин ' + shipW('stole') + ')', 'weight:num0', p.weight || '', 'number', 'min="0" step="10"')}
     ${fld('Описание', 'text', p.text, 'textarea', 'rows="4"')}
     ${fld('Красители и растения — каждый с новой строки', 'dyes:lines', (p.dyes || []).join('\n'), 'textarea', 'rows="3"')}
     ${chk('Показывать на сайте', 'hidden:not', !p.hidden)}
@@ -654,7 +658,7 @@ const SETTINGS = () => [
   ['Палитра — «Из чего рождается цвет»', draft.dyes.items, [['name', 'Название'], ['part', 'Что используется'], ['gives', 'Какие оттенки'], ['color', 'Цвет кружка', 'color'], ['name_en', 'Название (EN)'], ['part_en', 'Что используется (EN)'], ['gives_en', 'Оттенки (EN)']], { name: '', name_en: '', part: '', part_en: '', gives: '', gives_en: '', color: '#A9566F' }]
 ];
 function renderSettings() {
-  const s = draft.seller, b = draft.site.brand, st = draft.site.settings;
+  const s = draft.seller, b = draft.site.brand, st = draft.site.settings, sh = shipCfg();
   $('#s-form').innerHTML = `
     <div class="group" data-obj="seller"><h3>Реквизиты продавца</h3><p class="hint">Подставляются во все документы (политика, согласие, cookie, оферта) и в подвал.</p>
       <div class="row">${fld('ФИО', 'name', s.name)}${fld('ИНН', 'inn', s.inn)}</div>
@@ -665,6 +669,12 @@ function renderSettings() {
     <div class="group" data-obj="brand"><h3>Мастерская</h3>
       <div class="row">${fld('Где мастерская', 'studio', b.studio)}${fld('Где мастерская (EN)', 'studio_en', b.studio_en)}</div></div>` +
     SETTINGS().map(([t, arr, cols]) => listEditor(t, arr, cols)).join('') + `
+    <div class="group" data-obj="shipping"><h3>Доставка СДЭК</h3>
+      <p class="hint">Тариф — склад-склад: посылку относят в офис СДЭК, покупатель забирает в пункте выдачи. Сайт сам выбирает самый дешёвый из «Посылка» и «Экономичная посылка».</p>
+      <div class="row">${fld('Город отправки', 'from_city', sh.from_city || '')}${fld('Офис СДЭК, куда относите посылки', 'from_address', sh.from_address || '')}</div>
+      <div class="row3">${fld('Коробка: длина, см', 'box.length:num', (sh.box || {}).length || 20, 'number')}${fld('ширина, см', 'box.width:num', (sh.box || {}).width || 19, 'number')}${fld('высота, см', 'box.height:num', (sh.box || {}).height || 13, 'number')}</div>
+      <div class="row">${fld('Вес коробки и упаковки, г', 'tare_g:num', sh.tare_g || 100, 'number')}${fld('Сколько изделий в одной коробке', 'per_box:num', sh.per_box || 3, 'number', 'min="1"')}</div>
+      <div class="row3">${fld('Вес платка, г', 'weights.default:num', (sh.weights || {}).default || 100, 'number')}${fld('Вес топа, г', 'weights.top:num', (sh.weights || {}).top || 150, 'number')}${fld('Вес палантина, г', 'weights.stole:num', (sh.weights || {}).stole || 150, 'number')}</div></div>
     <div class="group" data-obj="settings"><h3>Технические настройки</h3>
       <label class="field"><span>Поведение шапки</span><select data-k="headerMode">
         <option value="fade" ${st.headerMode === 'fade' ? 'selected' : ''}>Дымка под шапкой</option>
@@ -675,6 +685,7 @@ function renderSettings() {
   bindFields($('[data-obj="seller"]'), draft.seller);
   bindFields($('[data-obj="brand"]'), draft.site.brand);
   bindFields($('[data-obj="settings"]'), draft.site.settings);
+  bindFields($('[data-obj="shipping"]'), shipCfg());
   const defs = SETTINGS();
   $$('#s-form [data-list]').forEach((g, gi) => {
     const [, arr, , blank] = defs[gi];

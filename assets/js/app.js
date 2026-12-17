@@ -97,7 +97,7 @@ window.startApp = function () {
   /* ---------- Корзина (хранится в браузере посетителя) ---------- */
   var cart = [];
   try { cart = JSON.parse(load('iu-cart', '[]')) || []; } catch (e) { cart = []; }
-  function saveCart() { save('iu-cart', JSON.stringify(cart)); updateCount(); }
+  function saveCart() { save('iu-cart', JSON.stringify(cart)); updateCount(); if (typeof shipCalc === 'function' && ship.city_code && needShip()) setTimeout(shipCalc, 0); }
   function itemInfo(key) {
     var parts = key.split(':');
     if (parts[0] === 'p') {
@@ -145,12 +145,12 @@ window.startApp = function () {
         return '<div class="line"><img src="' + i.img + '" alt=""><div><h3>' + esc(i.title) + '</h3><p>' + esc(i.sub) + '</p></div>' +
           '<div style="display:grid;gap:8px;justify-items:end"><span class="price">' + rub(i.price) + '</span><button data-remove="' + x[0] + '">' + t('remove') + '</button></div></div>';
       }).join('') +
-        '<div class="total"><span class="label">' + t('total') + '</span><span class="price" style="font-size:20px">' + rub(total) + '</span></div>' +
+        totalsHtml(total) +
         '<form class="form" id="order-form" novalidate>' +
         '<p class="label">' + t('checkout') + '</p>' +
         '<div class="field"><label for="f-name">' + t('f_name') + '</label><input id="f-name" name="name" autocomplete="name"></div>' +
         '<div class="field"><label for="f-contact">' + t('f_contact') + '</label><input id="f-contact" name="contact" autocomplete="tel"></div>' +
-        '<div class="field"><label for="f-city">' + t('f_city') + '</label><input id="f-city" name="city" autocomplete="address-level2"></div>' +
+        (needShip() ? shipHtml() : '<div class="field"><label for="f-city">' + t('f_city') + '</label><input id="f-city" name="city" autocomplete="address-level2"></div>') +
         '<div class="field"><label for="f-msg">' + t('f_msg') + '</label><textarea id="f-msg" name="msg" rows="3"></textarea></div>' +
         consentField('f-consent') +
         '<p class="form-error" id="f-error" hidden></p>' +
@@ -162,6 +162,104 @@ window.startApp = function () {
         : '<div class="empty" style="padding-top:24px"><p>' + t('cart_empty') + '</p><a class="link" href="#catalog" data-close-cart>' + t('go_catalog') + '</a></div>');
   }
   function openCart() { renderCart(); show(document.getElementById('overlay')); show(document.getElementById('drawer')); }
+
+  /* ---------- Доставка СДЭК (через облачную функцию) ---------- */
+  var ship = { city_code: '', city: '', points: [], point_code: '', price: null, days_min: 0, days_max: 0, state: '' };
+  function needShip() { return !!S.settings.ordersEndpoint && cart.some(function (k) { return k.indexOf('p:') === 0; }); }
+  function api(action, params, body) {
+    var u = new URL(S.settings.ordersEndpoint);
+    u.searchParams.set('action', action);
+    Object.keys(params || {}).forEach(function (k) { u.searchParams.set(k, params[k]); });
+    return fetch(u.toString(), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
+      .then(function (r) { return r.json(); });
+  }
+  function totalsHtml(goods) {
+    if (!needShip()) return '<div class="total"><span class="label">' + t('total') + '</span><span class="price" style="font-size:20px">' + rub(goods) + '</span></div>';
+    var dl = ship.price != null ? rub(ship.price) : '—';
+    return '<div class="totals" id="totals"><div class="total"><span class="label">' + t('goods') + '</span><span class="price">' + rub(goods) + '</span></div>' +
+      '<div class="total"><span class="label">' + t('ship_cost') + '</span><span class="price">' + dl + '</span></div>' +
+      '<div class="total"><span class="label">' + t('total') + '</span><span class="price" style="font-size:20px">' + rub(goods + (ship.price || 0)) + '</span></div></div>';
+  }
+  function shipHtml() {
+    var opts = ship.points.map(function (pt) {
+      return '<option value="' + esc(pt.code) + '"' + (pt.code === ship.point_code ? ' selected' : '') + '>' + esc((pt.type === 'postamat' ? t('postamat') : t('pvz')) + ': ' + pt.address) + '</option>';
+    }).join('');
+    return '<fieldset class="ship" id="ship"><legend class="label">' + t('ship_h') + '</legend>' +
+      '<div class="field ship__city"><label for="f-ship-city">' + t('f_city') + '</label>' +
+      '<input id="f-ship-city" autocomplete="off" placeholder="' + esc(t('ship_city_ph')) + '" value="' + esc(ship.city) + '">' +
+      '<div class="suggest" id="ship-suggest" hidden></div></div>' +
+      '<div class="field"' + (ship.points.length ? '' : ' hidden') + ' id="ship-point-wrap"><label for="f-ship-point">' + t('ship_point') + '</label>' +
+      '<select id="f-ship-point"><option value="">' + t('ship_choose') + '</option>' + opts + '</select></div>' +
+      '<p class="note ship__state" id="ship-state">' + shipStateText() + '</p>' +
+      '<p class="note">' + t('ship_from') + '</p></fieldset>';
+  }
+  function shipStateText() {
+    if (ship.state === 'loading') return t('ship_calc');
+    if (ship.state === 'error') return t('ship_err');
+    if (ship.state === 'none') return t('ship_none');
+    if (ship.price != null) return t('ship_cost') + ': ' + rub(ship.price) + (ship.days_min ? ' · ' + ship.days_min + '–' + ship.days_max + ' ' + t('ship_days') : '');
+    return '';
+  }
+  function shipRefresh() {
+    var st = document.getElementById('ship-state'); if (st) st.textContent = shipStateText();
+    var tot = document.getElementById('totals');
+    if (tot) tot.outerHTML = totalsHtml(cart.map(itemInfo).filter(Boolean).reduce(function (s2, i) { return s2 + i.price; }, 0));
+  }
+  function shipCalc() {
+    if (!ship.city_code) return;
+    ship.state = 'loading'; ship.price = null; shipRefresh();
+    api('calc', null, { city_code: ship.city_code, keys: cart }).then(function (j) {
+      if (j.ok && j.delivery) { ship.price = j.delivery.price; ship.days_min = j.delivery.days_min; ship.days_max = j.delivery.days_max; ship.state = ''; }
+      else ship.state = 'error';
+      shipRefresh();
+    }).catch(function () { ship.state = 'error'; shipRefresh(); });
+  }
+  function shipChooseCity(code, name) {
+    ship.city_code = String(code); ship.city = name; ship.points = []; ship.point_code = '';
+    var sug = document.getElementById('ship-suggest'); if (sug) sug.hidden = true;
+    var inp = document.getElementById('f-ship-city'); if (inp) inp.value = name;
+    api('points', { city: code }).then(function (j) {
+      ship.points = (j.ok && j.points) || [];
+      if (!ship.points.length) { ship.state = 'none'; renderCartKeep(); return; }
+      renderCartKeep(); shipCalc();
+    }).catch(function () { ship.state = 'error'; shipRefresh(); });
+  }
+  /* перерисовать корзину, сохранив введённые имя/контакт/комментарий */
+  function renderCartKeep() {
+    var keep = {};
+    ['f-name', 'f-contact', 'f-msg'].forEach(function (id) { var el = document.getElementById(id); if (el) keep[id] = el.value; });
+    var consent = document.getElementById('f-consent'), cs = consent && consent.checked;
+    renderCart();
+    Object.keys(keep).forEach(function (id) { var el = document.getElementById(id); if (el) el.value = keep[id]; });
+    if (cs && document.getElementById('f-consent')) document.getElementById('f-consent').checked = true;
+  }
+  var shipTimer;
+  document.addEventListener('input', function (e) {
+    if (e.target.id !== 'f-ship-city') return;
+    var q = e.target.value.trim(), sug = document.getElementById('ship-suggest');
+    ship.city_code = ''; ship.points = []; ship.point_code = ''; ship.price = null; ship.state = '';
+    var pw = document.getElementById('ship-point-wrap'); if (pw) pw.hidden = true;
+    shipRefresh();
+    clearTimeout(shipTimer);
+    if (q.length < 2) { sug.hidden = true; return; }
+    shipTimer = setTimeout(function () {
+      api('cities', { q: q }).then(function (j) {
+        var list = (j.ok && j.cities) || [];
+        sug.innerHTML = list.length ? list.map(function (c) { return '<button type="button" data-city="' + c.code + '">' + esc(c.name) + '</button>'; }).join('') : '<span>' + t('ship_no_city') + '</span>';
+        sug.hidden = false;
+      }).catch(function () { sug.hidden = true; });
+    }, 300);
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-city]');
+    if (b) { e.preventDefault(); shipChooseCity(b.dataset.city, b.textContent); return; }
+    var sug = document.getElementById('ship-suggest');
+    if (sug && !sug.hidden && !e.target.closest('.ship__city')) sug.hidden = true;
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'f-ship-point') return;
+    ship.point_code = e.target.value;
+  });
   function closeCart() { hide(document.getElementById('drawer')); hide(document.getElementById('overlay')); }
 
   /* ---------- Запись на мастер-класс ---------- */
@@ -784,12 +882,20 @@ window.startApp = function () {
       err.hidden = true;
       ['f-name', 'f-contact'].forEach(function (id) { var el = f.querySelector('#' + id); var bad = !el.value.trim(); el.style.borderColor = bad ? 'var(--madder)' : ''; if (bad) ok = false; });
       if (!ok) { err.textContent = t('order_need'); err.hidden = false; return; }
+      if (needShip() && (!ship.city_code || !ship.point_code)) {
+        err.textContent = t('ship_need'); err.hidden = false;
+        var si = document.getElementById(ship.city_code ? 'f-ship-point' : 'f-ship-city'); if (si) si.style.borderColor = 'var(--madder)';
+        return;
+      }
       if (!consentOk(f, err)) return;
       var items = cart.map(itemInfo).filter(Boolean);
       var payload = {
         type: 'order', lang: lang, consent: true, website: f.website.value,
         name: f.querySelector('#f-name').value, contact: f.querySelector('#f-contact').value,
-        city: f.querySelector('#f-city').value, msg: f.querySelector('#f-msg').value,
+        city: f.querySelector('#f-city') ? f.querySelector('#f-city').value : ship.city, msg: f.querySelector('#f-msg').value,
+        keys: cart.slice(),
+        delivery: needShip() ? { city_code: ship.city_code, city: ship.city, point_code: ship.point_code,
+          point_address: (ship.points.filter(function (pt) { return pt.code === ship.point_code; })[0] || {}).address || '' } : null,
         items: items.map(function (i) { return { title: i.title, sub: i.sub, price: i.price }; }),
         total: items.reduce(function (sum, i) { return sum + i.price; }, 0)
       };
