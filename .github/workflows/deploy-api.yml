@@ -121,3 +121,5 @@ jobs:
             "https://functions.yandexcloud.net/$ID?action=calc" -d '{"city_code":504,"keys":["p:1","p:7"]}'; echo
           echo "== проверка СДЭК (доставка в Москву)"; curl -s -X POST -H "Origin: https://irinautkina.ru" -H "Content-Type: application/json" \
             "https://functions.yandexcloud.net/$ID?action=calc" -d '{"city_code":44,"keys":["p:1"]}'; echo
+          echo "== проверка СДЭК (курьером до двери в Москву)"; curl -s -X POST -H "Origin: https://irinautkina.ru" -H "Content-Type: application/json" \
+            "https://functions.yandexcloud.net/$ID?action=calc" -d '{"city_code":44,"keys":["p:1"],"mode":"courier"}'; echo
