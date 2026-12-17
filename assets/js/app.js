@@ -164,8 +164,10 @@ window.startApp = function () {
   function openCart() { renderCart(); show(document.getElementById('overlay')); show(document.getElementById('drawer')); }
 
   /* ---------- Доставка СДЭК (через облачную функцию) ---------- */
-  var ship = { city_code: '', city: '', points: [], point_code: '', price: null, days_min: 0, days_max: 0, state: '' };
+  var ship = { mode: 'pvz', city_code: '', city: '', points: [], point_code: '', address: '', price: null, days_min: 0, days_max: 0, state: '' };
   function needShip() { return !!S.settings.ordersEndpoint && cart.some(function (k) { return k.indexOf('p:') === 0; }); }
+  function courierOn() { var sh = S.settings.shipping; return !(sh && sh.courier === false); }
+  function shipFromNote() { var sh = S.settings.shipping; return t('ship_from').replace('{city}', (sh && sh.origin) || ''); }
   function api(action, params, body) {
     var u = new URL(S.settings.ordersEndpoint);
     u.searchParams.set('action', action);
@@ -181,17 +183,24 @@ window.startApp = function () {
       '<div class="total"><span class="label">' + t('total') + '</span><span class="price" style="font-size:20px">' + rub(goods + (ship.price || 0)) + '</span></div></div>';
   }
   function shipHtml() {
+    var toggle = courierOn() ? '<div class="ship__modes">' +
+      '<label class="pick2"><input type="radio" name="ship-mode" value="pvz"' + (ship.mode !== 'courier' ? ' checked' : '') + '><span>' + t('ship_pvz_label') + '</span></label>' +
+      '<label class="pick2"><input type="radio" name="ship-mode" value="courier"' + (ship.mode === 'courier' ? ' checked' : '') + '><span>' + t('ship_courier_label') + '</span></label></div>' : '';
     var opts = ship.points.map(function (pt) {
       return '<option value="' + esc(pt.code) + '"' + (pt.code === ship.point_code ? ' selected' : '') + '>' + esc((pt.type === 'postamat' ? t('postamat') : t('pvz')) + ': ' + pt.address) + '</option>';
     }).join('');
-    return '<fieldset class="ship" id="ship"><legend class="label">' + t('ship_h') + '</legend>' +
+    var dest = ship.mode === 'courier'
+      ? '<div class="field"' + (ship.city_code ? '' : ' hidden') + ' id="ship-point-wrap"><label for="f-ship-addr">' + t('ship_address') + '</label>' +
+        '<input id="f-ship-addr" autocomplete="street-address" placeholder="' + esc(t('ship_address_ph')) + '" value="' + esc(ship.address) + '"></div>'
+      : '<div class="field"' + (ship.points.length ? '' : ' hidden') + ' id="ship-point-wrap"><label for="f-ship-point">' + t('ship_point') + '</label>' +
+        '<select id="f-ship-point"><option value="">' + t('ship_choose') + '</option>' + opts + '</select></div>';
+    return '<fieldset class="ship" id="ship"><legend class="label">' + t('ship_h') + '</legend>' + toggle +
       '<div class="field ship__city"><label for="f-ship-city">' + t('f_city') + '</label>' +
       '<input id="f-ship-city" autocomplete="off" placeholder="' + esc(t('ship_city_ph')) + '" value="' + esc(ship.city) + '">' +
       '<div class="suggest" id="ship-suggest" hidden></div></div>' +
-      '<div class="field"' + (ship.points.length ? '' : ' hidden') + ' id="ship-point-wrap"><label for="f-ship-point">' + t('ship_point') + '</label>' +
-      '<select id="f-ship-point"><option value="">' + t('ship_choose') + '</option>' + opts + '</select></div>' +
+      dest +
       '<p class="note ship__state" id="ship-state">' + shipStateText() + '</p>' +
-      '<p class="note">' + t('ship_from') + '</p></fieldset>';
+      '<p class="note">' + shipFromNote() + '</p></fieldset>';
   }
   function shipStateText() {
     if (ship.state === 'loading') return t('ship_calc');
@@ -208,7 +217,7 @@ window.startApp = function () {
   function shipCalc() {
     if (!ship.city_code) return;
     ship.state = 'loading'; ship.price = null; shipRefresh();
-    api('calc', null, { city_code: ship.city_code, keys: cart }).then(function (j) {
+    api('calc', null, { city_code: ship.city_code, keys: cart, mode: ship.mode }).then(function (j) {
       if (j.ok && j.delivery) { ship.price = j.delivery.price; ship.days_min = j.delivery.days_min; ship.days_max = j.delivery.days_max; ship.state = ''; }
       else ship.state = 'error';
       shipRefresh();
@@ -218,6 +227,7 @@ window.startApp = function () {
     ship.city_code = String(code); ship.city = name; ship.points = []; ship.point_code = '';
     var sug = document.getElementById('ship-suggest'); if (sug) sug.hidden = true;
     var inp = document.getElementById('f-ship-city'); if (inp) inp.value = name;
+    if (ship.mode === 'courier') { renderCartKeep(); shipCalc(); return; }
     api('points', { city: code }).then(function (j) {
       ship.points = (j.ok && j.points) || [];
       if (!ship.points.length) { ship.state = 'none'; renderCartKeep(); return; }
@@ -235,6 +245,7 @@ window.startApp = function () {
   }
   var shipTimer;
   document.addEventListener('input', function (e) {
+    if (e.target.id === 'f-ship-addr') { ship.address = e.target.value; return; }
     if (e.target.id !== 'f-ship-city') return;
     var q = e.target.value.trim(), sug = document.getElementById('ship-suggest');
     ship.city_code = ''; ship.points = []; ship.point_code = ''; ship.price = null; ship.state = '';
@@ -257,8 +268,11 @@ window.startApp = function () {
     if (sug && !sug.hidden && !e.target.closest('.ship__city')) sug.hidden = true;
   });
   document.addEventListener('change', function (e) {
-    if (e.target.id !== 'f-ship-point') return;
-    ship.point_code = e.target.value;
+    if (e.target.id === 'f-ship-point') { ship.point_code = e.target.value; return; }
+    if (e.target.name === 'ship-mode') {
+      ship.mode = e.target.value; ship.price = null; ship.state = '';
+      if (ship.city_code) shipChooseCity(ship.city_code, ship.city); else renderCartKeep();
+    }
   });
   function closeCart() { hide(document.getElementById('drawer')); hide(document.getElementById('overlay')); }
 
@@ -882,10 +896,13 @@ window.startApp = function () {
       err.hidden = true;
       ['f-name', 'f-contact'].forEach(function (id) { var el = f.querySelector('#' + id); var bad = !el.value.trim(); el.style.borderColor = bad ? 'var(--madder)' : ''; if (bad) ok = false; });
       if (!ok) { err.textContent = t('order_need'); err.hidden = false; return; }
-      if (needShip() && (!ship.city_code || !ship.point_code)) {
-        err.textContent = t('ship_need'); err.hidden = false;
-        var si = document.getElementById(ship.city_code ? 'f-ship-point' : 'f-ship-city'); if (si) si.style.borderColor = 'var(--madder)';
-        return;
+      if (needShip()) {
+        var miss = !ship.city_code ? 'f-ship-city' : (ship.mode === 'courier' ? (!ship.address.trim() ? 'f-ship-addr' : '') : (!ship.point_code ? 'f-ship-point' : ''));
+        if (miss) {
+          err.textContent = ship.mode === 'courier' ? t('ship_need_courier') : t('ship_need'); err.hidden = false;
+          var si = document.getElementById(miss); if (si) si.style.borderColor = 'var(--madder)';
+          return;
+        }
       }
       if (!consentOk(f, err)) return;
       var items = cart.map(itemInfo).filter(Boolean);
@@ -894,8 +911,10 @@ window.startApp = function () {
         name: f.querySelector('#f-name').value, contact: f.querySelector('#f-contact').value,
         city: f.querySelector('#f-city') ? f.querySelector('#f-city').value : ship.city, msg: f.querySelector('#f-msg').value,
         keys: cart.slice(),
-        delivery: needShip() ? { city_code: ship.city_code, city: ship.city, point_code: ship.point_code,
-          point_address: (ship.points.filter(function (pt) { return pt.code === ship.point_code; })[0] || {}).address || '' } : null,
+        delivery: needShip() ? { type: ship.mode, city_code: ship.city_code, city: ship.city,
+          point_code: ship.mode === 'pvz' ? ship.point_code : '',
+          point_address: ship.mode === 'pvz' ? ((ship.points.filter(function (pt) { return pt.code === ship.point_code; })[0] || {}).address || '') : '',
+          address: ship.mode === 'courier' ? ship.address : '' } : null,
         items: items.map(function (i) { return { title: i.title, sub: i.sub, price: i.price }; }),
         total: items.reduce(function (sum, i) { return sum + i.price; }, 0)
       };

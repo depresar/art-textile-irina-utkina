@@ -57,14 +57,29 @@ async function siteData() {
   return siteCache.data;
 }
 const SHIP_DEFAULTS = {
-  tariffs: [136, 234],               // «Посылка склад-склад» и «Экономичная посылка склад-склад»
-  from_city: 'Нижний Ломов', from_postal: '442150',
+  origin: 'Нижний Ломов',             // выбранный в админке город отправки
+  origins: [
+    { name: 'Нижний Ломов', postal: '442150', address: 'ул. Розы Люксембург, 13 (офис СДЭК)' },
+    { name: 'Москва', postal: '', address: '' }
+  ],
+  courier: true,                      // предлагать доставку курьером до двери
+  tariffs_pvz: [136, 234],            // склад-склад — до пункта выдачи
+  tariffs_courier: [137, 233],        // склад-дверь — курьером до адреса
   box: { length: 20, width: 19, height: 13 }, // коробка S, см
   tare_g: 100,                       // вес коробки и упаковки, г
   per_box: 3,                        // сколько изделий кладём в одну коробку
   weights: { default: 100, top: 150, stole: 150 } // вес изделия по разделу, г (если у товара не указан свой)
 };
-function shipping(d) { const s = (d.site.settings && d.site.settings.shipping) || {}; return Object.assign({}, SHIP_DEFAULTS, s, { box: Object.assign({}, SHIP_DEFAULTS.box, s.box), weights: Object.assign({}, SHIP_DEFAULTS.weights, s.weights) }); }
+function shipping(d) {
+  const s = (d.site.settings && d.site.settings.shipping) || {};
+  const m = Object.assign({}, SHIP_DEFAULTS, s, { box: Object.assign({}, SHIP_DEFAULTS.box, s.box), weights: Object.assign({}, SHIP_DEFAULTS.weights, s.weights) });
+  if (!Array.isArray(m.origins) || !m.origins.length) m.origins = SHIP_DEFAULTS.origins;
+  return m;
+}
+function originOf(s) {
+  return (s.origins || []).find((o) => o && o.name === s.origin) || s.origins[0] || { name: s.from_city || 'Нижний Ломов', postal: s.from_postal || '442150' };
+}
+function tariffsFor(s, mode) { return mode === 'courier' ? (s.tariffs_courier || [137, 233]) : (s.tariffs_pvz || s.tariffs || [136, 234]); }
 
 /* Позиции корзины по данным сайта: ключи вида 'p:3' (товар) и 'm:konspekt' (мастер-класс) */
 function resolveItems(d, keys) {
@@ -130,24 +145,26 @@ async function cdekPoints(cityCode) {
     name: p.name, work_time: p.work_time || ''
   })).sort((a, b) => a.address.localeCompare(b.address, 'ru'));
 }
-let fromCityCache = null;
+const fromCache = {};
 async function fromLocation(d) {
-  if (fromCityCache) return fromCityCache;
-  const s = shipping(d);
-  if (s.from_city_code) return (fromCityCache = { code: Number(s.from_city_code) });
-  const c = await cdekCities(s.from_city);
-  fromCityCache = c.length ? { code: c[0].code } : { postal_code: s.from_postal, country_code: 'RU' };
-  return fromCityCache;
+  const o = originOf(shipping(d)), key = o.name || 'default';
+  if (fromCache[key]) return fromCache[key];
+  let loc = null;
+  try { const c = await cdekCities(o.name); if (c.length) loc = { code: c[0].code }; } catch (e) { console.error('fromLocation', e.message); }
+  if (!loc && o.postal) loc = { postal_code: o.postal, country_code: 'RU' };
+  if (!loc) throw Object.assign(new Error('origin unresolved'), { code: 'origin' });
+  fromCache[key] = loc;
+  return loc;
 }
-async function cdekCalc(d, cityCode, items) {
+async function cdekCalc(d, cityCode, items, mode) {
   const pk = packages(d, items);
   if (!pk.length) return null;
-  const s = shipping(d);
+  const s = shipping(d), codes = tariffsFor(s, mode);
   const res = await cdek('/v2/calculator/tarifflist', { method: 'POST', body: { from_location: await fromLocation(d), to_location: { code: Number(cityCode) }, packages: pk } });
-  const opts = (res.tariff_codes || []).filter((x) => s.tariffs.includes(x.tariff_code));
+  const opts = (res.tariff_codes || []).filter((x) => codes.includes(x.tariff_code));
   if (!opts.length) return { error: 'no_tariff' };
   const best = opts.reduce((a, b) => (b.delivery_sum < a.delivery_sum ? b : a));
-  return { price: Math.ceil(best.delivery_sum), days_min: best.period_min, days_max: best.period_max, tariff: best.tariff_code, tariff_name: best.tariff_name, packages: pk.length };
+  return { mode: mode === 'courier' ? 'courier' : 'pvz', price: Math.ceil(best.delivery_sum), days_min: best.period_min, days_max: best.period_max, tariff: best.tariff_code, tariff_name: best.tariff_name, packages: pk.length };
 }
 
 /* =========================================================
@@ -178,7 +195,8 @@ function formatMessage(d) {
     lines.push('<b>Контакт:</b> ' + esc(clip(d.contact, MAX.contact)));
     if (d.delivery) {
       lines.push('<b>Город:</b> ' + esc(clip(d.delivery.city, MAX.city)));
-      lines.push('<b>Пункт СДЭК:</b> ' + esc(clip(d.delivery.point_code, 40)) + ' — ' + esc(clip(d.delivery.point_address, 200)));
+      if (d.delivery.type === 'courier') lines.push('<b>Курьером до адреса:</b> ' + esc(clip(d.delivery.address, 300)));
+      else lines.push('<b>Пункт СДЭК:</b> ' + esc(clip(d.delivery.point_code, 40)) + ' — ' + esc(clip(d.delivery.point_address, 200)));
       if (d.delivery.packages > 1) lines.push('<b>Коробок:</b> ' + d.delivery.packages);
     } else if (clip(d.city, MAX.city)) lines.push('<b>Город:</b> ' + esc(clip(d.city, MAX.city)));
     if (clip(d.msg, MAX.msg)) lines.push('<b>Комментарий:</b> ' + esc(clip(d.msg, MAX.msg)));
@@ -209,11 +227,15 @@ async function prepareOrder(data) {
   const subs = {}; (data.items || []).forEach((i, n) => { subs[data.keys[n]] = i && i.sub; });
   const out = Object.assign({}, data, { items: items.map((i) => ({ title: i.title, sub: subs[i.key] || '', price: i.price })) });
   if (items.some((i) => i.physical)) {
-    const dl = data.delivery || {};
-    if (!dl.city_code || !dl.point_code) throw Object.assign(new Error('delivery'), { code: 'no_delivery' });
+    const dl = data.delivery || {}, mode = dl.type === 'courier' ? 'courier' : 'pvz';
+    if (!dl.city_code) throw Object.assign(new Error('delivery'), { code: 'no_delivery' });
+    if (mode === 'pvz' && !dl.point_code) throw Object.assign(new Error('delivery'), { code: 'no_delivery' });
+    if (mode === 'courier' && !clip(dl.address, 300)) throw Object.assign(new Error('delivery'), { code: 'no_address' });
     let calc = null;
-    try { calc = await cdekCalc(d, dl.city_code, items); } catch (e) { console.error('calc at order', e.message); }
-    out.delivery = { city: dl.city, point_code: dl.point_code, point_address: dl.point_address,
+    try { calc = await cdekCalc(d, dl.city_code, items, mode); } catch (e) { console.error('calc at order', e.message); }
+    out.delivery = { type: mode, city: dl.city,
+      point_code: mode === 'pvz' ? dl.point_code : '', point_address: mode === 'pvz' ? dl.point_address : '',
+      address: mode === 'courier' ? clip(dl.address, 300) : '',
       price: calc && calc.price != null ? calc.price : null, days_min: calc && calc.days_min, days_max: calc && calc.days_max,
       tariff_name: calc && calc.tariff_name, packages: calc && calc.packages };
   } else delete out.delivery;
@@ -268,7 +290,7 @@ module.exports.handler = async function (event) {
     if (q.action === 'calc') {
       if (!/^\d+$/.test(String(data.city_code || ''))) return reply(400, cors.headers, { ok: false, error: 'city' });
       const d = await siteData();
-      const calc = await cdekCalc(d, data.city_code, resolveItems(d, data.keys));
+      const calc = await cdekCalc(d, data.city_code, resolveItems(d, data.keys), data.mode);
       if (!calc) return reply(200, cors.headers, { ok: true, delivery: null });
       if (calc.error) return reply(200, cors.headers, { ok: false, error: calc.error });
       return reply(200, cors.headers, { ok: true, delivery: calc });
@@ -285,7 +307,7 @@ module.exports.handler = async function (event) {
   } catch (e) {
     console.error('handler', e.code || '', e.message);
     const code = e.code || 'server';
-    return reply(code === 'no_items' || code === 'no_delivery' ? 400 : 502, cors.headers, { ok: false, error: code });
+    return reply(code === 'no_items' || code === 'no_delivery' || code === 'no_address' ? 400 : 502, cors.headers, { ok: false, error: code });
   }
 };
 

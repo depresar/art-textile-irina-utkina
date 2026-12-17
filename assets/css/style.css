@@ -723,3 +723,11 @@ body.menu-open .header::before { opacity: 0; }
 .suggest span { color: var(--stone); }
 .ship__state { color: var(--ink); font-size: 13px; }
 .totals { display: grid; gap: 8px; }
+
+/* Выбор способа доставки СДЭК */
+.ship__modes { display: flex; gap: 8px; }
+.pick2 { flex: 1; position: relative; cursor: pointer; }
+.pick2 input { position: absolute; opacity: 0; pointer-events: none; }
+.pick2 span { display: block; text-align: center; border: 1px solid var(--line); padding: 11px 8px; font-family: var(--label); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s; }
+.pick2 input:checked + span { background: var(--ink); color: var(--white); border-color: var(--ink); }
+.pick2 input:focus-visible + span { outline: 1px solid var(--ink); outline-offset: 3px; }

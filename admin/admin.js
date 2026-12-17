@@ -426,7 +426,28 @@ function editTextPopup(path) {
    ========================================================= */
 let pFilter = 'all', pSearch = '';
 const cats = () => draft.categories.items;
-const shipCfg = () => (draft.site.settings.shipping = draft.site.settings.shipping || { box: {}, weights: {} });
+const shipCfg = () => {
+  const sh = draft.site.settings.shipping = draft.site.settings.shipping || { box: {}, weights: {} };
+  if (!Array.isArray(sh.origins) || !sh.origins.length) sh.origins = [{ name: 'Нижний Ломов', address: 'ул. Розы Люксембург, 13 (офис СДЭК)', postal: '442150' }, { name: 'Москва', address: '', postal: '' }];
+  if (!sh.origin) sh.origin = sh.origins[0].name;
+  return sh;
+};
+function originsEditor(root, arr) {
+  const box = $('#origins', root);
+  const render = () => {
+    box.innerHTML = arr.map((o, i) => `<div class="item"><div class="item__fields"><div class="row">
+      <input data-oi="${i}" data-ok="name" value="${esc(o.name || '')}" placeholder="Город">
+      <input data-oi="${i}" data-ok="address" value="${esc(o.address || '')}" placeholder="Офис СДЭК (адрес)"></div></div>
+      <button class="icon-btn" data-odel="${i}" title="Удалить">✕</button></div>`).join('') + '<button class="add-link" data-oadd>+ Добавить город</button>';
+    $$('input', box).forEach((el) => { el.style.cssText = 'width:100%;padding:8px 10px;border:1px solid #DADDE2;border-radius:8px;background:#fff'; });
+  };
+  render();
+  box.addEventListener('input', (e) => { const el = e.target; if (el.dataset.oi == null) return; arr[+el.dataset.oi][el.dataset.ok] = el.value; updateDirty(); });
+  box.addEventListener('click', (e) => {
+    if (e.target.closest('[data-oadd]')) { arr.push({ name: '', address: '', postal: '' }); render(); updateDirty(); }
+    const d = e.target.closest('[data-odel]'); if (d && window.confirm('Удалить город?')) { arr.splice(+d.dataset.odel, 1); render(); updateDirty(); }
+  });
+}
 const shipW = (k) => ((shipCfg().weights || {})[k] || (k === 'default' ? 100 : 150)) + ' г';
 const catName = (id) => { const c = cats().find((x) => String(x.id) === String(id)); return c ? c.title + (c.noSize ? '' : ' ' + c.size) : '—'; };
 
@@ -670,8 +691,10 @@ function renderSettings() {
       <div class="row">${fld('Где мастерская', 'studio', b.studio)}${fld('Где мастерская (EN)', 'studio_en', b.studio_en)}</div></div>` +
     SETTINGS().map(([t, arr, cols]) => listEditor(t, arr, cols)).join('') + `
     <div class="group" data-obj="shipping"><h3>Доставка СДЭК</h3>
-      <p class="hint">Тариф — склад-склад: посылку относят в офис СДЭК, покупатель забирает в пункте выдачи. Сайт сам выбирает самый дешёвый из «Посылка» и «Экономичная посылка».</p>
-      <div class="row">${fld('Город отправки', 'from_city', sh.from_city || '')}${fld('Офис СДЭК, куда относите посылки', 'from_address', sh.from_address || '')}</div>
+      <p class="hint">Покупатель в корзине выбирает пункт выдачи или курьера; цена считается автоматически по самому дешёвому тарифу СДЭК. Город отправки задаёт, откуда считается доставка.</p>
+      <label class="field"><span>Откуда отправляете сейчас</span><select data-k="origin">${(sh.origins || []).map((o) => `<option value="${esc(o.name)}" ${o.name === sh.origin ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select></label>
+      <div class="field"><span>Города отправки (куда относите посылки)</span><div class="items" id="origins"></div></div>
+      ${chk('Предлагать доставку курьером до двери (кроме пункта выдачи)', 'courier', sh.courier !== false)}
       <div class="row3">${fld('Коробка: длина, см', 'box.length:num', (sh.box || {}).length || 20, 'number')}${fld('ширина, см', 'box.width:num', (sh.box || {}).width || 19, 'number')}${fld('высота, см', 'box.height:num', (sh.box || {}).height || 13, 'number')}</div>
       <div class="row">${fld('Вес коробки и упаковки, г', 'tare_g:num', sh.tare_g || 100, 'number')}${fld('Сколько изделий в одной коробке', 'per_box:num', sh.per_box || 3, 'number', 'min="1"')}</div>
       <div class="row3">${fld('Вес платка, г', 'weights.default:num', (sh.weights || {}).default || 100, 'number')}${fld('Вес топа, г', 'weights.top:num', (sh.weights || {}).top || 150, 'number')}${fld('Вес палантина, г', 'weights.stole:num', (sh.weights || {}).stole || 150, 'number')}</div></div>
@@ -686,6 +709,7 @@ function renderSettings() {
   bindFields($('[data-obj="brand"]'), draft.site.brand);
   bindFields($('[data-obj="settings"]'), draft.site.settings);
   bindFields($('[data-obj="shipping"]'), shipCfg());
+  originsEditor($('[data-obj="shipping"]'), shipCfg().origins);
   const defs = SETTINGS();
   $$('#s-form [data-list]').forEach((g, gi) => {
     const [, arr, , blank] = defs[gi];
